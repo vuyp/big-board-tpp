@@ -1,0 +1,213 @@
+Earlier Senate, House and gubernatorial results
+
+Office of the Clerk, U.S. House of Representatives, Election Statistics, 2020, 2022 and 2024. District and statewide tallies with fusion lines combined and blank or invalid votes removed. Uncontested seats without a tabulated vote are omitted.
+https://clerk.house.gov/member_info/electionInfo/2020/statistics2020.pdf
+https://clerk.house.gov/member_info/electionInfo/2022/statistics2022.pdf
+https://clerk.house.gov/member_info/electionInfo/2024/statistics2024.pdf
+
+Federal Election Commission, Federal Elections 2020 and 2022. For the Georgia Senate, the regular November ballot is shown.
+https://www.fec.gov/resources/cms-content/documents/federalelections2020.pdf
+https://www.fec.gov/resources/cms-content/documents/federalelections2022.pdf
+
+The Green Papers, 2022 and 2024 Gubernatorial Popular Vote by Party. State returns aggregated from votes credited to individual candidates. Blanks, under- and overvotes and invalid write-ins omitted.
+https://www.thegreenpapers.com/G22/GovernorVoteByParty.phtml
+https://www.thegreenpapers.com/G24/GovernorVoteByParty.phtml
+
+MIT Election Data and Science Lab, official precinct and county returns. State and county sources are documented in the two repositories.
+https://github.com/MEDSL/2022-elections-official
+https://github.com/MEDSL/2024-elections-official
+
+Heideman, Paul (2026). U.S. county-level election results, President, U.S. House and U.S. Senate, 1990–2024 (v1.0.0). Zenodo.
+https://doi.org/10.5281/zenodo.22976553
+© Paul Heideman. Compilation licensed under CC BY 4.0. Source records retain their respective terms.
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/pmheideman/us-county-election-results/releases/tag/v1.0.0
+https://github.com/pmheideman/us-county-election-results/releases/download/v1.0.0/SOURCES.csv
+
+Big Board adaptations include matching candidate names, consolidating ballot lines, summing reporting units and retaining votes for the top two statewide or district candidates and a remainder. The local splits included here balance to those two candidates and the valid vote total. Earlier House results are available on unchanged district plans. Voters in the same state can elect different Senate seats across years.
+
+Local comparisons by source
+The source codes below refer to SOURCES.csv. MIT marks totals aggregated directly from the two repositories above.
+
+MIT
+2022:GOV-AL, 2022:GOV-HI, 2022:GOV-IA, 2022:GOV-MA, 2022:GOV-MD, 2022:GOV-MN, 2022:GOV-NH, 2022:GOV-OH, 2022:GOV-OK, 2022:GOV-RI, 2022:GOV-WY, 2022:SEN-HI, 2024:GOV-DE, 2024:GOV-NH, 2024:HI-01, 2024:HI-02, 2024:IN-07, 2024:MI-01, 2024:MI-04, 2024:SEN-CA, 2024:SEN-FL, 2024:SEN-HI, 2024:SEN-IN, 2024:SEN-MI, 2024:SEN-MO, 2024:SEN-MT, 2024:SEN-NE, 2024:SEN-NM, 2024:SEN-NV, 2024:SEN-OH, 2024:SEN-PA, 2024:SEN-TX, 2024:SEN-UT, 2024:SEN-WA
+
+al_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-AL
+
+al_medsl_2022   MIT Election Data and Science Lab (MEDSL)
+2022:SEN-AL
+
+ar_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-AR
+
+ar_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:AR-01, 2024:AR-02, 2024:AR-04
+
+ca_sos_report_2022   California Secretary of State
+2022:SEN-CA
+
+co_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:CO-01, 2024:CO-02, 2024:CO-03, 2024:CO-04, 2024:CO-05, 2024:CO-06, 2024:CO-07, 2024:CO-08
+
+de_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-DE
+
+de_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:DE-AL, 2024:SEN-DE
+
+ga_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-GA
+
+ga_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:GA-01, 2024:GA-03, 2024:GA-04, 2024:GA-08, 2024:GA-09, 2024:GA-10, 2024:GA-11, 2024:GA-12, 2024:GA-13, 2024:GA-14
+
+ia_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-IA
+
+ia_medsl_2022   MIT Election Data and Science Lab (MEDSL)
+2022:SEN-IA
+
+ia_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:IA-01, 2024:IA-02, 2024:IA-03, 2024:IA-04
+
+id_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-ID
+
+id_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:ID-01, 2024:ID-02
+
+il_sos_file_2024   Illinois State Board of Elections
+2024:IL-01, 2024:IL-02, 2024:IL-03, 2024:IL-04, 2024:IL-05, 2024:IL-06, 2024:IL-07, 2024:IL-08, 2024:IL-09, 2024:IL-10, 2024:IL-11, 2024:IL-12, 2024:IL-13, 2024:IL-14, 2024:IL-15, 2024:IL-16, 2024:IL-17
+
+ks_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:KS-01, 2024:KS-03, 2024:KS-04
+
+ky_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:KY-01, 2024:KY-02, 2024:KY-03, 2024:KY-04, 2024:KY-05
+
+la_medsl_2022   MIT Election Data and Science Lab (MEDSL)
+2022:SEN-LA
+
+ma_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-MA
+
+ma_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:MA-01, 2024:MA-02, 2024:MA-03, 2024:MA-04, 2024:MA-05, 2024:MA-06, 2024:MA-07, 2024:MA-08, 2024:MA-09, 2024:SEN-MA
+
+md_medsl_2022   MIT Election Data and Science Lab (MEDSL)
+2022:SEN-MD
+
+md_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:MD-01, 2024:MD-02, 2024:MD-03, 2024:MD-04, 2024:MD-05, 2024:MD-06, 2024:MD-07, 2024:MD-08, 2024:SEN-MD
+
+mi_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:MI-02, 2024:MI-03, 2024:MI-05, 2024:MI-06, 2024:MI-07, 2024:MI-08, 2024:MI-10, 2024:MI-11, 2024:MI-12
+
+mn_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-MN
+
+mn_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:MN-01, 2024:MN-02, 2024:MN-03, 2024:MN-04, 2024:MN-05, 2024:MN-06, 2024:MN-07, 2024:MN-08, 2024:SEN-MN
+
+mo_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:MO-01, 2024:MO-02, 2024:MO-03, 2024:MO-04, 2024:MO-06, 2024:MO-07, 2024:MO-08
+
+ms_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-MS
+
+ms_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:MS-01, 2024:MS-03, 2024:MS-04
+
+mt_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-MT
+
+mt_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:MT-01
+
+nc_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-NC
+
+nd_medsl_2022   MIT Election Data and Science Lab (MEDSL)
+2022:SEN-ND
+
+nd_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:ND-AL, 2024:SEN-ND
+
+ne_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:NE-01, 2024:NE-02, 2024:NE-03
+
+nh_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-NH
+
+nh_medsl_2022   MIT Election Data and Science Lab (MEDSL)
+2022:SEN-NH
+
+nh_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:NH-01, 2024:NH-02
+
+nj_sos_report_2024   New Jersey Division of Elections (Department of State)
+2024:NJ-01, 2024:NJ-02, 2024:NJ-03, 2024:NJ-04, 2024:NJ-05, 2024:NJ-06, 2024:NJ-07, 2024:NJ-08, 2024:NJ-09, 2024:NJ-10, 2024:NJ-11, 2024:NJ-12, 2024:SEN-NJ
+
+ny_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:NY-04, 2024:NY-06, 2024:NY-07, 2024:NY-08, 2024:NY-09, 2024:NY-10, 2024:NY-11, 2024:NY-12, 2024:NY-13, 2024:NY-14, 2024:NY-15, 2024:NY-16, 2024:NY-18, 2024:NY-26
+
+oh_medsl_2022   MIT Election Data and Science Lab (MEDSL)
+2022:SEN-OH
+
+ok_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-OK
+
+ok_medsl_2022   MIT Election Data and Science Lab (MEDSL)
+2022:SEN-OK
+
+ok_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:OK-01, 2024:OK-02, 2024:OK-04, 2024:OK-05
+
+or_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-OR
+
+or_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:OR-01, 2024:OR-03, 2024:OR-06
+
+pa_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:PA-01, 2024:PA-04, 2024:PA-06, 2024:PA-07, 2024:PA-08, 2024:PA-09, 2024:PA-10, 2024:PA-11, 2024:PA-12, 2024:PA-13, 2024:PA-14, 2024:PA-15, 2024:PA-16, 2024:PA-17
+
+sc_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:SC-01, 2024:SC-02, 2024:SC-03, 2024:SC-04, 2024:SC-05, 2024:SC-06, 2024:SC-07
+
+tn_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-TN
+
+tn_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:SEN-TN
+
+va_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:SEN-VA
+
+va_sos_web_2024   Virginia Department of Elections, Historical Elections Database
+2024:VA-01, 2024:VA-02, 2024:VA-03, 2024:VA-04, 2024:VA-05, 2024:VA-06, 2024:VA-07, 2024:VA-08, 2024:VA-09, 2024:VA-10, 2024:VA-11
+
+vt_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:SEN-VT
+
+wa_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:WA-07, 2024:WA-09
+
+wi_medsl_2022   MIT Election Data and Science Lab (MEDSL)
+2022:SEN-WI
+
+wi_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:SEN-WI, 2024:WI-01, 2024:WI-02, 2024:WI-03, 2024:WI-04, 2024:WI-05, 2024:WI-06, 2024:WI-07, 2024:WI-08
+
+wv_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-WV
+
+wv_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:WV-02
+
+wy_medsl_2020   MIT Election Data and Science Lab (MEDSL)
+2020:SEN-WY
+
+wy_medsl_2024   MIT Election Data and Science Lab (MEDSL)
+2024:SEN-WY, 2024:WY-AL

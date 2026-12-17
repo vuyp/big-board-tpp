@@ -1,0 +1,9 @@
+US PRESIDENTIAL PRESET     /     ADDITIONAL PORTRAITS
+
+These three photographs are the Wikimedia Commons previews at 500 pixels, unmodified.
+Each windowed display of a CC BY-SA photo is offered under its original license.
+The official photographs of the nominees are credited in SOURCES.md.
+
+Oliver.jpg | Chase Oliver | Chase Oliver (53866451015) (cropped).jpg | Gage Skidmore  from Surprise, AZ, United States of America | CC BY-SA 2.0 | https://creativecommons.org/licenses/by-sa/2.0 | https://commons.wikimedia.org/wiki/File:Chase_Oliver_(53866451015)_(cropped).jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Chase_Oliver_%2853866451015%29_%28cropped%29.jpg/500px-Chase_Oliver_%2853866451015%29_%28cropped%29.jpg
+Stein.jpg | Jill Stein | Jill Stein 2024 Debate (3x4 cropped).jpg | Gage Skidmore  from Surprise, AZ, United States of America | CC BY-SA 2.0 | https://creativecommons.org/licenses/by-sa/2.0 | https://commons.wikimedia.org/wiki/File:Jill_Stein_2024_Debate_(3x4_cropped).jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Jill_Stein_2024_Debate_%283x4_cropped%29.jpg/500px-Jill_Stein_2024_Debate_%283x4_cropped%29.jpg
+Kennedy.jpg | Robert F. Kennedy Jr. | Robert F. Kennedy Jr., official portrait (2025) (cropped 3-4).jpg | U.S. Department of Health and Human Services | Public domain | US government work | https://commons.wikimedia.org/wiki/File:Robert_F._Kennedy_Jr.,_official_portrait_(2025)_(cropped_3-4).jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Robert_F._Kennedy_Jr.%2C_official_portrait_%282025%29_%28cropped_3-4%29.jpg/500px-Robert_F._Kennedy_Jr.%2C_official_portrait_%282025%29_%28cropped_3-4%29.jpg

@@ -1,0 +1,89 @@
+PRESIDENTIAL VOTES BY CONGRESSIONAL DISTRICT  •  2016 AND 2020
+
+Credit and licence for the estimates in district-years.json
+
+Voting and Election Science Team (VEST), 2016 and 2020 precinct general election returns. The source packs specify CC BY 4.0 for these returns.
+https://election.lab.ufl.edu/precinct-data/
+https://dataverse.harvard.edu/dataverse/electionscience
+https://creativecommons.org/licenses/by/4.0/
+
+Dave’s Redistricting, Election_Data_Block v08, 2020 Census geography.
+Copyright (c) 2026 Social Good Fund for Dave’s Redistricting.
+https://github.com/dra2020/block_data
+https://github.com/dra2020/block_data/tree/main/2020_Geography
+
+Dave’s Redistricting packaged the data and allocated votes to blocks. Those allocations can be estimates. Its files specify Creative Commons Attribution-ShareAlike 4.0 International for the collection and include the following notice.
+“YOU AGREE NOT TO SELL ANY OF THIS DATA UNDER ANY CIRCUMSTANCES.”
+
+The derived estimates in district-years.json are provided under CC BY-SA 4.0 with the source notice above retained. Do not sell this data. These terms concern this data file. Individual sources, photographs, maps and fonts have their own notices.
+https://creativecommons.org/licenses/by-sa/4.0/
+https://creativecommons.org/licenses/by-sa/4.0/legalcode.en
+
+Changes in Big Board
+
+The board uses only the 2016 and 2020 presidential fields from these packs. It joins the 15-digit 2020 Census block identifier to a congressional district, sums the Democratic, Republican and other ballots separately, and reconciles each category to the statewide Federal Election Commission total using largest remainders. The display rounds only after counting. Each entry stores Democratic votes, Republican votes and all votes in that order.
+
+• 2016 covers every district under the 2026 boundaries. The six single-seat states use FEC totals directly.
+• 2020 covers the 173 seats in Alabama, California, Florida, Louisiana, North Carolina, Ohio, Tennessee, Texas and Utah. The other seats use The Downballot in midterms.json.
+• The former map records the same elections separately on the preceding district lines in those nine states. The boundaries and the linked former seat can each affect a comparison.
+• The data describe how a past election might have looked on a given map. These are not official district canvasses. The Florida 27 pre-show has two historical figures transcribed directly from NBC’s election-night comparison. They are separate from the statewide reconciliations here.
+
+U.S. Census Bureau, block equivalency files
+https://www.census.gov/geographies/mapping-files/2025/dec/rdo/119-congressional-district-bef.html
+https://www.census.gov/geographies/mapping-files/2027/dec/rdo/120-congressional-district-bef.html
+Florida Legislature, 2026 district plan EOGPCRP2026
+https://www.edr.state.fl.us/Content/redistricting/2026redistricting/index.cfm
+Federal Election Commission, election results
+https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/
+
+Source archive checks
+
+For each abbreviation XX the source ZIP is
+https://data.dra2020.net/file/dra-block-data/Election_Data_Block_XX.v08.zip
+
+All 7,843,861 blocks in the 44 multi-district states were matched by ID. Each line gives the state, number of matched records and SHA-256 of its v08 ZIP.
+
+AL · 185,976 blocks · c616f603b243d076b13521a66f5aaa078c078906556a4a0065f6cc7fcfe0d532
+AR · 136,422 blocks · bb4473523f9de2ad278db22990ebfa121e82ff4f9445bb3b07d36bd1937006c7
+AZ · 155,444 blocks · 87dad4c5de0c6a51b0bdb9e400d4ff79c11170f86119fca3ec82034108361193
+CA · 519,723 blocks · df46b4d65ccde8ab25fa1e4e4aa42c51e278bb009787857eaf29c87aeea26d4b
+CO · 140,345 blocks · b1912797716b7bb4f50ae7930c2dfdeea4279a4199d243e16fcb7261c6484db0
+CT · 49,926 blocks · 08e492a6cd44d404518a722e6d1de367d01ae5ed2c0a8116507fc36c607980f0
+FL · 390,066 blocks · ce8b8ffad268144e44465a86694e255d28f41b68328d10ce7d61433f0f7dcb8d
+GA · 232,717 blocks · 8156ea801abc1bf24d611e98232e30d09f491f04e50b8e965ee5d779e5ca579e
+HI · 14,732 blocks · 3e6f5c5daaba9d98ac531f2fd0eb2fee293b0087f4c9d8d6af187459d2a11dd8
+IA · 175,199 blocks · 4d2ca256265b88a31af24cbaa6fcfde7ff81736d74d2f34407c9c0e3305d9cba
+ID · 81,879 blocks · 63a7184e8433800a7029a914ad8c9aacee992212c42e797759c2fb5734349e46
+IL · 369,978 blocks · c4dc199add15fef1329c18266a7e57e9f4e2cf46f25a4955804fafea9e4ef6b3
+IN · 204,568 blocks · b63163433cedf74c9a1181ce9f8be0feb6ad2e375809df3b21aa41a253c78b8b
+KS · 172,529 blocks · 1384a30376b74f91de35d61bad64eefa1190a7f257fadb57ee5e6f6618eb121b
+KY · 132,662 blocks · 8915a436c70a18fab6c3eded8deea898ad8f83582b0fdcc7f00a0c3fa1ff6bc0
+LA · 142,874 blocks · c707b26d5db27274b025c6e61744f14d51160c8f6141e85717ae9e1d96cc48a7
+MA · 107,278 blocks · 7dbc79518c80d38cb66a81f044c85802a14fdd512539922de493f617f7ad1973
+MD · 83,827 blocks · b459821059c067077204d8caa17a92be966fdb370fafadcf43f87de30e6b214f
+ME · 47,138 blocks · 2527d8fe4105662ce008014195215e3ceb0261bd8c860807113dc3d78dffa103
+MI · 254,730 blocks · e074c3e24e623b4deffb759975453d2c18536d5382aa5cab8d8cb1d220359926
+MN · 198,705 blocks · c707121413d7772362eb5ea9fc5bc201f3d103f3bc303ecc28a691440e7205e7
+MO · 253,632 blocks · fd0202ca1707d30300cd73cb09031acd07a3530db9d84927f77cd39270cbdec3
+MS · 112,241 blocks · 0400607a2eb8ab797d9a267055089ca1ce02d4100b3b84ac3e1f591d558a10b5
+MT · 88,417 blocks · 04d2361eac1db092c2300b9e669f200c90774bd02f8db0b6723282e510cec494
+NC · 236,638 blocks · 5613d8e1cee8f0055a870ac180e02caf93983daafdf5d3781221cda001c5a84e
+NE · 119,103 blocks · 98499450e432eb77ee94c5614da36b243731362c2e421ebea49903bc3f8ece63
+NH · 31,948 blocks · 20d951b934660010ca0b6d4e2400b094c9cf3e6c448ea00da19092fd6636ef4e
+NJ · 137,972 blocks · 0519324c22125959797d7087dfce652005896a8bbc27fafeaaad8fb274fccd56
+NM · 107,215 blocks · f7da4ce9d63d84b7d58175158719bb82c19098cd7e5bea2f00f29cc1086f8dd1
+NV · 57,409 blocks · 303a63036fb2eac0e5b6224d2190693d0279ee7ec88f138c366c09c9928626e9
+NY · 288,819 blocks · b7b2b667c47b5eefb3be651de06751d4b6bfa96fdab3100bebc3651f5ab4d7b7
+OH · 276,428 blocks · 35fbb6d1ece3d2258eca44b6f4b6d62958672b2c40c8151ba2db15fc77b8afc8
+OK · 180,154 blocks · 0be4314341bfe6df9de3a37a572097c6f71a96ed40c96cecd590fde1e6136e34
+OR · 130,807 blocks · 3efccfcbbbf4d80475d59aa38428a2c6da7d382223ece8463bb67edf8884b71c
+PA · 336,985 blocks · 4a2018b875244ed37a2e2d8138a844f8570e9eeccf136b4158a4628de87d591b
+RI · 25,649 blocks · de7710fb7f3111a096b3d75e71ee33fd8ef12ef6e3f63da682f79d309e6439a4
+SC · 146,844 blocks · 8f90c57ae4f938f010f85374789683a6d6d688edfd581e96522d0de0fe7c1b60
+TN · 179,717 blocks · f96370c939b5947cb12817798ad53fc4328b26db01cdb13c8736c1fda3a3a0ed
+TX · 668,757 blocks · 57fc877f667b025fd02c751947b081b1be91554f30c5f1e434ee5ad60f74ce9c
+UT · 71,207 blocks · 5b10eb09e17899a36cc090ed3384d9db841ed5e8266a7c6bc0ad7b797a03eebe
+VA · 163,491 blocks · 329af543a15cb5c19fc3b9f6b1804b9169c15898b395803e26b8ec55484cc124
+WA · 158,093 blocks · 9b71ded27b342f7321152c8cc91db6c8b14659713d8ee66a6e7c641844c49a39
+WI · 203,059 blocks · 6747420193aec923afe44dd3516bf5307a4bfb8eb94121a774713d9143e8d0d0
+WV · 72,558 blocks · edad3005e6401f6b7b575e49b3d54eaded5ff79e1ad70a41955c91a3622fda83

@@ -1,0 +1,11 @@
+* text=auto eol=lf
+# Preserve every byte covered by payload.sha256, including third-party notices.
+big-board/** -text
+big-board/install.sh text eol=lf
+big-board/install.ps1 text eol=lf
+big-board/*.bat text eol=crlf
+big-board/payload.sha256 text eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.woff2 binary

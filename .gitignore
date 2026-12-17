@@ -1,0 +1,17 @@
+/dist/
+__pycache__/
+*.py[cod]
+*.zip
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.env
+.vscode/
+.idea/
+big-board/config.json
+big-board/portraits/custom/**
+!big-board/portraits/custom/README.txt
+!big-board/portraits/custom/reference-2026/
+!big-board/portraits/custom/reference-2026/README.txt
+node_modules/

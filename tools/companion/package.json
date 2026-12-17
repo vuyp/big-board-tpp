@@ -1,0 +1,9 @@
+{
+  "name": "big-board-offline",
+  "private": true,
+  "description": "Build tools for the optional offline US election archive and guide",
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "dependencies": { "esbuild": "0.28.2" }
+}

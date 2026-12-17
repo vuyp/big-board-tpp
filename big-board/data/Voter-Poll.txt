@@ -1,0 +1,87 @@
+2026 • The Voter Poll by SSRS
+Public results published by ABC News
+Read December 13, 2026. The 20 selected topics are a subset of each survey.
+The tables distinguish a missing value from a reported zero.
+
+Survey design and weighting
+https://ssrs.com/wp-content/uploads/The-Voter-Poll-by-SSRS-Methodology-Statement_Final_November-23.pdf
+
+U.S. House • National
+https://abcnews.com/Elections/exit-polls-2026-us-house-election-results-analysis
+
+U.S. Senate
+
+AL  https://abcnews.com/Elections/alabama-polls-2026-us-senate-election-results-analysis
+AK  https://abcnews.com/Elections/alaska-polls-2026-us-senate-election-results-analysis
+AR  https://abcnews.com/Elections/arkansas-polls-2026-us-senate-election-results-analysis
+CO  https://abcnews.com/Elections/colorado-polls-2026-us-senate-election-results-analysis
+DE  https://abcnews.com/Elections/delaware-polls-2026-us-senate-election-results-analysis
+FL  https://abcnews.com/Elections/florida-polls-2026-us-senate-election-results-analysis
+GA  https://abcnews.com/Elections/georgia-polls-2026-us-senate-election-results-analysis
+ID  https://abcnews.com/Elections/idaho-polls-2026-us-senate-election-results-analysis
+IL  https://abcnews.com/Elections/illinois-polls-2026-us-senate-election-results-analysis
+IA  https://abcnews.com/Elections/iowa-polls-2026-us-senate-election-results-analysis
+KS  https://abcnews.com/Elections/kansas-polls-2026-us-senate-election-results-analysis
+KY  https://abcnews.com/Elections/kentucky-polls-2026-us-senate-election-results-analysis
+LA  https://abcnews.com/Elections/louisiana-polls-2026-us-senate-election-results-analysis
+ME  https://abcnews.com/Elections/maine-polls-2026-us-senate-election-results-analysis
+MA  https://abcnews.com/Elections/massachusetts-polls-2026-us-senate-election-results-analysis
+MI  https://abcnews.com/Elections/michigan-polls-2026-us-senate-election-results-analysis
+MN  https://abcnews.com/Elections/minnesota-polls-2026-us-senate-election-results-analysis
+MS  https://abcnews.com/Elections/mississippi-polls-2026-us-senate-election-results-analysis
+MT  https://abcnews.com/Elections/montana-polls-2026-us-senate-election-results-analysis
+NE  https://abcnews.com/Elections/nebraska-polls-2026-us-senate-election-results-analysis
+NH  https://abcnews.com/Elections/new-hampshire-polls-2026-us-senate-election-results-analysis
+NJ  https://abcnews.com/Elections/new-jersey-polls-2026-us-senate-election-results-analysis
+NM  https://abcnews.com/Elections/new-mexico-polls-2026-us-senate-election-results-analysis
+NC  https://abcnews.com/Elections/north-carolina-polls-2026-us-senate-election-results-analysis
+OH  https://abcnews.com/Elections/ohio-polls-2026-us-senate-election-results-analysis
+OK  https://abcnews.com/Elections/oklahoma-polls-2026-us-senate-election-results-analysis
+OR  https://abcnews.com/Elections/oregon-polls-2026-us-senate-election-results-analysis
+RI  https://abcnews.com/Elections/rhode-island-polls-2026-us-senate-election-results-analysis
+SC  https://abcnews.com/Elections/south-carolina-polls-2026-us-senate-election-results-analysis
+SD  https://abcnews.com/Elections/south-dakota-polls-2026-us-senate-election-results-analysis
+TN  https://abcnews.com/Elections/tennessee-polls-2026-us-senate-election-results-analysis
+TX  https://abcnews.com/Elections/texas-polls-2026-us-senate-election-results-analysis
+VA  https://abcnews.com/Elections/virginia-polls-2026-us-senate-election-results-analysis
+WV  https://abcnews.com/Elections/west-virginia-polls-2026-us-senate-election-results-analysis
+WY  https://abcnews.com/Elections/wyoming-polls-2026-us-senate-election-results-analysis
+
+Governor
+
+AL  https://abcnews.com/Elections/alabama-polls-2026-us-governor-election-results-analysis
+AK  https://abcnews.com/Elections/alaska-polls-2026-us-governor-election-results-analysis
+AZ  https://abcnews.com/Elections/arizona-polls-2026-us-governor-election-results-analysis
+AR  https://abcnews.com/Elections/arkansas-polls-2026-us-governor-election-results-analysis
+CA  https://abcnews.com/Elections/california-polls-2026-us-governor-election-results-analysis
+CO  https://abcnews.com/Elections/colorado-polls-2026-us-governor-election-results-analysis
+CT  https://abcnews.com/Elections/connecticut-polls-2026-us-governor-election-results-analysis
+FL  https://abcnews.com/Elections/florida-polls-2026-us-governor-election-results-analysis
+GA  https://abcnews.com/Elections/georgia-polls-2026-us-governor-election-results-analysis
+HI  https://abcnews.com/Elections/hawaii-polls-2026-us-governor-election-results-analysis
+ID  https://abcnews.com/Elections/idaho-polls-2026-us-governor-election-results-analysis
+IL  https://abcnews.com/Elections/illinois-polls-2026-us-governor-election-results-analysis
+IA  https://abcnews.com/Elections/iowa-polls-2026-us-governor-election-results-analysis
+KS  https://abcnews.com/Elections/kansas-polls-2026-us-governor-election-results-analysis
+ME  https://abcnews.com/Elections/maine-polls-2026-us-governor-election-results-analysis
+MD  https://abcnews.com/Elections/maryland-polls-2026-us-governor-election-results-analysis
+MA  https://abcnews.com/Elections/massachusetts-polls-2026-us-governor-election-results-analysis
+MI  https://abcnews.com/Elections/michigan-polls-2026-us-governor-election-results-analysis
+MN  https://abcnews.com/Elections/minnesota-polls-2026-us-governor-election-results-analysis
+NE  https://abcnews.com/Elections/nebraska-polls-2026-us-governor-election-results-analysis
+NV  https://abcnews.com/Elections/nevada-polls-2026-us-governor-election-results-analysis
+NH  https://abcnews.com/Elections/new-hampshire-polls-2026-us-governor-election-results-analysis
+NM  https://abcnews.com/Elections/new-mexico-polls-2026-us-governor-election-results-analysis
+NY  https://abcnews.com/Elections/new-york-polls-2026-us-governor-election-results-analysis
+OH  https://abcnews.com/Elections/ohio-polls-2026-us-governor-election-results-analysis
+OK  https://abcnews.com/Elections/oklahoma-polls-2026-us-governor-election-results-analysis
+OR  https://abcnews.com/Elections/oregon-polls-2026-us-governor-election-results-analysis
+PA  https://abcnews.com/Elections/pennsylvania-polls-2026-us-governor-election-results-analysis
+RI  https://abcnews.com/Elections/rhode-island-polls-2026-us-governor-election-results-analysis
+SC  https://abcnews.com/Elections/south-carolina-polls-2026-us-governor-election-results-analysis
+SD  https://abcnews.com/Elections/south-dakota-polls-2026-us-governor-election-results-analysis
+TN  https://abcnews.com/Elections/tennessee-polls-2026-us-governor-election-results-analysis
+TX  https://abcnews.com/Elections/texas-polls-2026-us-governor-election-results-analysis
+VT  https://abcnews.com/Elections/vermont-polls-2026-us-governor-election-results-analysis
+WI  https://abcnews.com/Elections/wisconsin-polls-2026-us-governor-election-results-analysis
+WY  https://abcnews.com/Elections/wyoming-polls-2026-us-governor-election-results-analysis
