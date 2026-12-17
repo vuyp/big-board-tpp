@@ -53,6 +53,8 @@ To uninstall, close the game and move the mod folder outside **modFiles**. To un
 
 ## Compatibility
 
+Big Board can read the game’s own count with just Executive installed. If you’re adding it to a campaign in progress, keep the other mods that save already uses.
+
 | Component | What you need |
 | --- | --- |
 | [The Political Process](https://store.steampowered.com/app/1184770/The_Political_Process/) | Tested on **v0.407**. On Linux use the Windows game through Steam Play (Proton). |
