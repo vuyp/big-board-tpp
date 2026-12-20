@@ -1,6 +1,5 @@
 'use strict';
 const {names,countyKey}=require('./names');
-const {centroid}=require('./alignment');
 const {states}=require('../data/usa.json');
 const path=require('path');
 const fs=require('fs');
@@ -81,25 +80,9 @@ function districtAtlas(get,dd,redraw){
     if(!plan?.assign||!spec||!rec.names?.length&&!stats?.counties?.length||plan.n<2)return null;
     const text=reader.countyFile(state);if(!text)return null;
     const regions=require('../data/'+state+'.json');
-    const targets=new Map(regions.map(c=>[c.k,centroid(c.d)]));
     const labels=rec.names||stats.counties.map(c=>String(c.name));
-    const centers=Object.fromEntries(labels.map(n=>[n,targets.get(countyKey(state,n))]));
-    let boxes;
-    if(state==='HI'){
-     boxes={};
-     for(const label of labels){
-      // The local plan groups Kalawao with Maui. Both shapes contribute
-      // to the same control point, with the larger island taking precedence.
-      const shapes=regions.filter(r=>r.k===countyKey(state,label));
-      if(!shapes.length)continue;
-      centers[label]=centroid(shapes.map(s=>s.d).join(''));
-      const right=Math.max(...shapes.map(s=>s.b[0]+s.b[2])),bottom=Math.max(...shapes.map(s=>s.b[1]+s.b[3]));
-      const x=Math.min(...shapes.map(s=>s.b[0])),y=Math.min(...shapes.map(s=>s.b[1]));
-      boxes[label]=[x,y,right-x,bottom-y];
-     }
-    }
-    return {state,text,key,boxes,parts:plan.parts,spec:{pops:spec.pops,cells:spec.cells,seats:spec.seats,v:spec.v},
-     n:plan.n,assign:plan.assign,names:labels,keys:labels.map(name=>countyKey(state,name)),bounds:states[state].b,centers,
+    return {state,text,key,regions:regions.map(({k,d,b})=>({k,d,b})),parts:plan.parts,spec:{pops:spec.pops,cells:spec.cells,seats:spec.seats,v:spec.v},
+     n:plan.n,assign:plan.assign,names:labels,keys:labels.map(name=>countyKey(state,name)),bounds:states[state].b,
      previous:prev?.assign&&prev.assign!==plan.assign?{assign:prev.assign,n:prev.n,
       census:plan.census||spec.pops,spec:prev.spec&&JSON.stringify(prev.spec)!==JSON.stringify(spec)?prev.spec:null}:null};
  }

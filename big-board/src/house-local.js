@@ -10,7 +10,7 @@
  * at any point, including on a seek back or a change of desk speed.
  */
 const {join}=require('path');
-const {int,sum,limit,locality}=require('./results');
+const {int,sum,limit,locality,fromDesk}=require('./results');
 const {mixes}=require('./campaign-lines');
 const EPS=1e-10;
 const zeros=n=>Array(n).fill(0);
@@ -237,7 +237,7 @@ function batch(model,prev,index,reading){
  const delta=fill.map((x,i)=>Math.max(0,x-prev.fill[i]));
  const share=sum(delta)>EPS?delta:weights.map((w,i)=>open[i]?w:0);
  const table=change(prev,votes,share,units,cs);
- const methods=units.map((u,i)=>advance(u.shares,prev.methods[i],release[i],weights[i]?fill[i]/weights[i]:0));
+ const methods=model.totalsOnly?null:units.map((u,i)=>advance(u.shares,prev.methods[i],release[i],weights[i]?fill[i]/weights[i]:0));
  return {index,votes,table,fill,methods,done,progress,suspect:!!src.timeline.suspect?.[index]};
 }
 // Desk step boundaries are strict. At the boundary the prior count is
@@ -335,6 +335,16 @@ function houseReturns(get,atlas,library){
   const expected=display?r.expected:record.done?sum(record.votes):night.expectedAt?.(src,t)?.total;
   return detail(m,record,expected);
  }
+ // For a completed seat the archive needs just the table of votes. Reuse
+ // the live batches and their correction rules, but don't retain a second
+ // copy of every intermediate table, method clock and tooltip in memory.
+ function cells(night,r,src,t){
+  const m=prepare(night,r,src);
+  if(!m||!r.done||r.rankedRound)return;
+  const record=read({...m,rows:m.rows.slice(),totalsOnly:true},t,r);
+  if(!m.rows.length)models.delete(src);
+  if(record?.done)return m.units.map((u,i)=>({unit:u.unit,name:u.name,votes:record.table[i]}));
+ }
  function locals(night,r,src,t){
   return rows(night,r,src,t,true).map(x=>{
    const co=locality(r,x);
@@ -342,6 +352,50 @@ function houseReturns(get,atlas,library){
   });
  }
  function reset(){host=null;states.clear();models=new WeakMap()}
- return {attach,locals,rows,reset};
+ return {attach,locals,rows,cells,reset};
 }
-module.exports={houseReturns, distribute, block, norm};
+
+// Final county splits are useful back in the archive. Keep the election
+// screen responsive while preparing them, then let Decision Desk check
+// their geography and totals and write them together.
+function archiveWriter(house,desk,clock){
+ let saved=null,work=null,timer=null;
+ function clear(){
+  clearTimeout(timer);timer=null;work=null;saved=null;
+ }
+ function drain(flush=false){
+  clearTimeout(timer);timer=null;
+  if(!work)return;
+  const {night,t,pending,ready}=work,api=desk();
+  if(api?.controller?.night?.()!==night||!night.isComplete(clock())){clear();return}
+  try{
+   const end=performance.now()+4;
+   do{
+    const src=pending.pop();
+    const r=fromDesk(night,t,src);
+    house.attach(r,src,night);
+    const cells=house.cells(night,r,src,t);
+    if(cells?.length)ready.set(src,cells);
+   }while(pending.length&&(flush||performance.now()<end));
+   if(pending.length){timer=setTimeout(drain,0);return}
+   api.recordHouse(night,src=>ready.get(src));
+   saved=night;work=null;
+  }catch(error){
+   clear();
+   console.warn('[Big Board] Could not retain local House totals',error);
+  }
+ }
+ function remember(night,t){
+  if(saved===night||work?.night===night)return;
+  const api=desk();
+  if(!night.isComplete?.(t)||typeof api?.recordHouse!=='function'||api.canRecordHouse?.(night)===false)return;
+  const pending=(night.racesByType?.get('usHouse')||[]).filter(src=>
+   src.timeline&&src.district&&src.stage==='general'&&!src.outside&&!src.party&&!src.rankedChoice&&!src.countySources);
+  if(!pending.length)return;
+  clear();
+  work={night,t,pending,ready:new Map()};
+  timer=setTimeout(drain,0);
+ }
+ return {remember,flush:()=>drain(true),clear};
+}
+module.exports={houseReturns, archiveWriter, distribute, block, norm};

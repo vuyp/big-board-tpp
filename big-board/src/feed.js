@@ -6,6 +6,7 @@ const {deskReadings}=require('./lean');
 const {campaignProfiles}=require('./place');
 const {archive}=require('./archive');
 const {districtAtlas}=require('./districts');
+const countyResults=require('./county-results');
 // NW.js exposes the simulation as lexical globals. Only internal identifiers
 // from tables in this module are passed here, never text from the user.
 function read(name){
@@ -107,7 +108,9 @@ function gameFeed(get=read,redraw){
  const ev=s=>names[s]?get(s.toLowerCase()+'Stats')?.electoralNum:undefined;
  const atlas=districtAtlas(get,dd,redraw);
  const study=require('./campaign-lines').studies(get,dd);
- const house=require('./house-local').houseReturns(get,atlas);
+ const {houseReturns,archiveWriter}=require('./house-local');
+ const house=houseReturns(get,atlas);
+ const writer=archiveWriter(house,dd,clock);
  const districts=Object.assign(s=>atlas.view(s),atlas);
  const catalogue=require('./campaign-archive').campaignArchive(get,hist,districts);
  const current=()=>dd()?.controller?.night?.();
@@ -216,7 +219,7 @@ function gameFeed(get=read,redraw){
    if(r.houseLocal)return house.rows(night,r,src,when);
    const rows=night.countyRows(src,when,r.state);
    if(!r.party||when!==t||t!==clock()||rows?.[0]?.mapPrimary||night.scheduledRows)return rows;
-   return require('./county-results').primaryRows(src,r.cs.map(c=>c.v),rows,r.done);
+   return countyResults.primaryRows(src,r.cs.map(c=>c.v),rows,r.done);
   };
   const locals=r=>byId.get(r.id)?.outside?localRows(r,t).map(x=>specialLocal(r,x)):
    r.houseLocal?house.locals(night,r,byId.get(r.id),t):localRows(r,t).map(x=>locality(r,x));
@@ -315,15 +318,7 @@ function gameFeed(get=read,redraw){
   const frame=makeFrame({year:night.year||year(),week:night.week,t,max:night.maxTime||max(),base:night.clockBase||0,hold:night.context?.senateHoldovers,mode:'desk',
    races,locals,history,districts,settings:{lineStudy,queryTime,...publicAt,...extras(night.year||year(),t,night.maxTime||max(),races),nbc:hasNBC,home:home(),vice:night.context?.vicePresidentSide,game:!!get('nationStats')}});
   frame.settings.hoursList=schedule(frame);
-  if(night.isComplete?.(t) && typeof dd()?.recordHouse==='function') {
-   const ids=new Map(races.filter(r=>r.houseLocal&&!r.party).map(r=>[r.id,r]));
-   if(ids.size)try {
-    dd().recordHouse(night,src=>{
-     const r=ids.get(src.id);
-     return r?.done?house.rows(night,r,src,t,true):null;
-    });
-   } catch(error) { console.warn('[Big Board] Could not retain local House totals',error); }
-  }
+  writer.remember(night,t);
   try{past.remember(frame)}catch{}
   frame.settings.priorPace=(r,area)=>past.read(r,frame.year,frame.base,area);
   return frame;
@@ -426,7 +421,7 @@ function gameFeed(get=read,redraw){
   }
   const visible=r=>{
    const entry=countyTable.get(r.id);if(!entry)return [];
-   return r.party?require('./county-results').primaryRows(entry.src,r.cs.map(c=>c.v),entry.rows,r.done,{review:t!==clock()}):entry.rows;
+   return r.party?countyResults.primaryRows(entry.src,r.cs.map(c=>c.v),entry.rows,r.done,{review:t!==clock()}):entry.rows;
   };
   return makeFrame({year:year(),week:n(get('weekNum')),t,max:max(),base:0,hold:remainingSenators(races),mode:'game',races,
    locals:r=>visible(r).map(row=>locality(r,row)),history:hist.comparisons,districts,settings:{...extras(year(),t,max(),races),home:my,captureLocals:()=>require('./review').packLocals(new Map(races.filter(r=>countyTable.has(r.id)).map(r=>[r.id,visible(r)])))}});
@@ -452,6 +447,12 @@ function gameFeed(get=read,redraw){
   }
   return null;
  };
- return {clock,current,warmMaps,home,year,snapshot,hist,catalogue,character,districts,playerParty:()=>String(get('player')?.[0]||'D').charAt(0),newSession:()=>{house.reset();tracker.clear();districts.forget();past.clear();study.clear();catalogue.clear()},reset:()=>{house.reset();tracker.clear();study.clear();hist.clear();catalogue.clear();districts.reset();track.reset();seen.clear();followNight=null;latestSeen=-1}};
+ return {clock,current,warmMaps,home,year,snapshot,hist,catalogue,character,districts,playerParty:()=>String(get('player')?.[0]||'D').charAt(0),newSession:()=>{followNight=null;writer.clear();house.reset();tracker.clear();districts.forget();past.clear();study.clear();catalogue.clear()},reset:()=>{
+  // Skip and Finish can both land before the next paint.
+  if(followNight&&followNight===current()){
+   writer.remember(followNight,clock());
+   writer.flush();
+  }
+  writer.clear();house.reset();tracker.clear();study.clear();hist.clear();catalogue.clear();districts.reset();track.reset();seen.clear();followNight=null;latestSeen=-1}};
 }
 module.exports={read,playback,gameFeed,traceReader};

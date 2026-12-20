@@ -1,6 +1,25 @@
 'use strict';
+// County outlines on the national map are static. Compute their control
+// points in the same worker that fits the saved plan to the map.
+function controlPoints(state,regions,names,keys,centroid){
+ const targets=new Map(regions.map(c=>[c.k,centroid(c.d)]));
+ const centers=Object.fromEntries(names.map((name,i)=>[name,targets.get(keys[i])]));
+ if(state!=='HI')return {centers};
+ // The local plan groups Kalawao with Maui. Both shapes contribute
+ // to the same control point, with the larger island taking precedence.
+ const boxes={};
+ for(const [i,name] of names.entries()){
+  const shapes=regions.filter(r=>r.k===keys[i]);
+  if(!shapes.length)continue;
+  centers[name]=centroid(shapes.map(s=>s.d).join(''));
+  const right=Math.max(...shapes.map(s=>s.b[0]+s.b[2])),bottom=Math.max(...shapes.map(s=>s.b[1]+s.b[3]));
+  const x=Math.min(...shapes.map(s=>s.b[0])),y=Math.min(...shapes.map(s=>s.b[1]));
+  boxes[name]=[x,y,right-x,bottom-y];
+ }
+ return {centers,boxes};
+}
 // Use the same plan validation in workers and in the on-demand reader.
-function build({state,text,key,spec,names,n,assign,bounds,centers,boxes,previous,keys,parts},{alignment,util,svg,mesh,layout}){
+function build({state,text,key,spec,names,n,assign,bounds,centers,boxes,previous,keys,parts,regions},{alignment,util,svg,mesh,layout}){
  if(!text||!spec||!n||!assign||!names.length||spec.pops.length!==names.length)return null;
  const hash=x=>util.hashString(x).toString(36);
  const parsed=svg.readCountyMap(text);
@@ -47,6 +66,7 @@ function build({state,text,key,spec,names,n,assign,bounds,centers,boxes,previous
   const outlines=mesh.outlines(model,u=>groups[u],parts.length);
   portions=parts.map((part,i)=>({...part,d:outlines[i]}));
  }
+ if(regions)({centers,boxes}=controlPoints(state,regions,names,keys,alignment.centroid));
  view.national=alignment.overview(state,view,centers,bounds,true,boxes,portions);
  if(previous&&previous.n>0&&previous.assign)try{
   const {census}=previous;

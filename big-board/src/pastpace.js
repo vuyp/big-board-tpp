@@ -59,18 +59,38 @@ function localJob(f,r,entry,marks,di,ri){
 }
 function priorPace(){
  let lastYear=0,timer=0;
- const sets=new Map(),queue=[],seen=new Set();
+ const sets=new Map(),races=[],queue=[],seen=new Set();
  function drain(){
   timer=0;
-  const end=performance.now()+5;
-  while(queue.length){
-   try{if(queue[0]())queue.shift()}catch{queue.shift()}
+  const end=performance.now()+4;
+  while(races.length||queue.length){
+   // Sample one completed race at a time. Prioritize the race charts over
+   // their county details so a skip doesn't hold up the final results.
+   if(races.length){
+    const {f,r,type}=races.shift();
+    try{sampleRace(f,r,type)}catch{}
+   }else try{if(queue[0]())queue.shift()}catch{queue.shift()}
    if(performance.now()>=end)break;
   }
-  if(queue.length)timer=setTimeout(drain,20);
+  if(races.length||queue.length)timer=setTimeout(drain,races.length?4:20);
  }
- function clear(){clearTimeout(timer);timer=0;queue.length=0;sets.clear();seen.clear();lastYear=0}
+ function clear(){clearTimeout(timer);timer=0;queue.length=0;races.length=0;sets.clear();seen.clear();lastYear=0}
  const key=(state,type,district)=>state+'|'+type+(type==='usHouse'?'|'+district:'');
+ function sampleRace(f,r,type){
+  const id=key(r.state,type,r.district);
+  const list=sets.get(id)||[];
+  if(list.some(b=>b.year===f.year))return;
+  const d=r.cs.filter(c=>c.party==='D'),g=r.cs.filter(c=>c.party==='R');
+  if(d.length!==1||g.length!==1)return;
+  const last=f.settings.countAt(r,f.t);
+  if(!last||last.values.some((v,i)=>r.cs[i]?.v!==v))return;
+  const data=[],marks=times(r,f.t),di=d[0].i,ri=g[0].i;
+  for(const t of marks)sample(data,t,t===f.t?last.values:f.settings.countAt(r,t)?.values,di,ri,f.base||0);
+  if(data.length<2||data.at(-1)[3]!==r.total)return;
+  const entry={year:f.year,state:r.state,type,data,district:r.district,planKey:r.planKey};
+  sets.set(id,[entry,...list].slice(0,2));
+  if(type!=='usHouse'&&r.hasCounties&&f.settings.localSnapshot)queue.push(localJob(f,r,entry,marks,di,ri));
+ }
  function remember(f){
   if(!f?.settings?.countAt||f.mode!=='desk'||!f.year||!Number.isFinite(+f.year))return;
   if(f.year<lastYear)clear();
@@ -82,22 +102,10 @@ function priorPace(){
    for(const r of contests){
     if(!r.done||seen.has(r.id)||!qualifies(r)||!r.total||r.stage!=='general')continue;
     seen.add(r.id);
-    const id=key(r.state,type,r.district);
-    const list=sets.get(id)||[];
-    if(list.some(b=>b.year===f.year))continue;
-    const d=r.cs.filter(c=>c.party==='D'),g=r.cs.filter(c=>c.party==='R');
-    if(d.length!==1||g.length!==1)continue;
-    const last=f.settings.countAt(r,f.t);
-    if(!last||last.values.some((v,i)=>r.cs[i]?.v!==v))continue;
-    const data=[],marks=times(r,f.t),di=d[0].i,ri=g[0].i;
-    for(const t of marks)sample(data,t,t===f.t?last.values:f.settings.countAt(r,t)?.values,di,ri,f.base||0);
-    if(data.length<2||data.at(-1)[3]!==r.total)continue;
-    const entry={year:f.year,state:r.state,type,data,district:r.district,planKey:r.planKey};
-    sets.set(id,[entry,...list].slice(0,2));
-    if(type!=='usHouse'&&r.hasCounties&&f.settings.localSnapshot)queue.push(localJob(f,r,entry,marks,di,ri));
+    races.push({f,r,type});
    }
   }
-  if(queue.length&&!timer)timer=setTimeout(drain,25);
+  if(races.length&&!timer)timer=setTimeout(drain,15);
  }
  function read(r,year,base=0,area=null){
   if(!qualifies(r)||area&&(r.type==='usHouse'||area.part||area.unmapped||area.parent))return [];

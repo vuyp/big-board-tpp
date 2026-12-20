@@ -838,7 +838,7 @@ function panels(key,arg,v,a){
   case 'layers':layers(body,v,a);break;
   case 'credits':{
    const source=a.credits?.()||'See SOURCES.md, PORTRAITS.txt and the accompanying licenses in the Big Board directory.';
-   body.append(div('sources-view26','Big Board v1.1.0 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
+   body.append(div('sources-view26','Big Board v1.1.1 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
   }
   case 'years':
    if(v.frame.settings.campaignArchive){campaignYears(body,v,a);break}

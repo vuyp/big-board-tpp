@@ -1,4 +1,4 @@
-# Big Board v1.1.0 for The Political Process
+# Big Board v1.1.1 for The Political Process
 
 **Press B on election night** to move between the count and Big Board. To try it without loading a save, select **Studio guide** on the main menu or press **Shift+B**, then **Shift+G**. Everything runs locally.
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | [The Political Process](https://store.steampowered.com/app/1184770/The_Political_Process/) | Tested on **v0.407**. On Linux use the Windows game through Steam Play (Proton). |
 | [Executive](https://github.com/Xoraurea/tpp-executive/releases/tag/b0.1.2-v0.31x-v0.40x) | **Required.** Use **b0.1.2** for TPP v0.40x or a newer compatible build. Older Executive packages with the same version number can contain a pre-v0.4 game page. |
-| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional for the board.** Use **v1.5.0** with Realistic reporting on for the full campaign feed, timed batches and local House results. The built-in US archive and supported native counts work without it. |
+| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional.** Turn on Realistic reporting for timed batches and live House county results. The House archive needs **v1.5.0 or newer**. We recommend **v1.5.1** for faster counts. |
 | [Better Election Maps, NBC News Edition](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.5.0) | **For live district outlines**, pair Decision Desk with Juanma’s map data. Tested with **v0.5.0** in `modFiles/better-maps`. Keep Congressional district maps enabled in Decision Desk. |
 | Ontari’s Baconator + AdvOp | Optional. The board works alongside Baconator v1.2.0. The [Decision Desk compatibility notes](https://github.com/vuyp/decision-desk-tpp#compatibility) cover the overlapping features. |
 
@@ -77,7 +77,7 @@ The guide contains 44 working views in seven chapters in the order they appear o
 
 In a loaded campaign, press **Shift+B** outside election night. Pick a year and **House**, open the district and click a county inside the outline. **F** also works for small portions.
 
-With Decision Desk v1.5.0, a completed House count viewed on Big Board can keep the final county estimates for future visits. For older elections the board can reconstruct the local split if the map and election records survive. **Est. vote** still applies. If the original boundaries are missing, the board shows county coverage where known, otherwise a numbered district grid.
+With Decision Desk v1.5 or newer, Big Board saves the final county estimates when the House count ends, even if you skip to the end and leave right away. For older elections the board can reconstruct the local split if the map and election records survive. **Est. vote** still applies. If the original boundaries are missing, the board shows county coverage where known, otherwise a numbered district grid.
 
 ### Primaries and special elections
 

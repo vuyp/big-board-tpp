@@ -267,6 +267,6 @@ ui.init=function init(){
  ui.open=()=>open();ui.close=close;ui.replay=replay;
  ui.reference=()=>{if(!alive())return open(2026,true)};
  ui.isOpen=()=>!!bb;
- console.log(LOAD_TAG,'v1.1.0 ready');
+ console.log(LOAD_TAG,'v1.1.1 ready');
 };
 module.exports=ui;
