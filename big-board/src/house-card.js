@@ -10,10 +10,11 @@ function population(r){
  return value+'% of the '+areaName(r)+' population';
 }
 function scope(r){
- return r?.houseLocal&&r.name&&r.estimated?'Est. vote':'';
+ return r?.name&&r.estimated?'Est. vote':'';
 }
 function source(r){
- return [seatName(r),r.name,r.part?population(r):null,r.estimated?'Local estimate from Decision Desk returns':'District total'].filter(Boolean).join(' • ');
+ if(!r.houseLocal && r.estimated)return r.name+' • Estimated special election vote';
+ return [seatName(r),r.name,r.part?population(r):null,r.estimated?r.archivePortion?'Estimated House vote in this district':'Local estimate from Decision Desk returns':'District total'].filter(Boolean).join(' • ');
 }
 function report(body,v,a,{row,tag,title}){
  const {race:r,shown:x}=v;

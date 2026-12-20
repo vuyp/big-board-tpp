@@ -97,6 +97,7 @@ function traceReader(){
 function gameFeed(get=read,redraw){
  const track=traceReader(),past=require('./pastpace').priorPace();
  const dd=()=>globalThis.DecisionDesk||globalThis.Executive?.mods?.registry?.['decision-desk']?.exports;
+ const calendar=require('./special-results');
  const clock=()=>n(get('electNightTime'));
  const max=()=>n(get('electNightMaxTime'))||1200;
  const year=()=>n(get('currentYear'));
@@ -183,9 +184,42 @@ function gameFeed(get=read,redraw){
   }
   latestSeen=t;
  }
+ function specialLocal(r,row){
+  const result=locality(r,row);
+  if(row.houseLocal)Object.assign(result,{district:r.district,houseLocal:true,part:row.part,estimated:row.estimated,fraction:row.fraction,unit:row.unit});
+  if(row.estimated)result.estimated=true;
+  return result;
+ }
+ function attachSpecial(r,rows){
+  if(!rows?.length)return;
+  r.hasCounties=true;
+  r.estimatedAreas=rows.some(row=>row.estimated);
+  if(rows[0]?.houseLocal)r.houseLocal=true;
+ }
+ function calendarFrame(items,t){
+  const table=new Map(),races=[];
+  for(const item of items){
+   const r=normaliseRace(item,{reported:item.reported,counted:item.counted,done:item.done,total:item.ballots},
+    {status:item.called&&item.winner>=0?'called':item.total?'early':'open',cand:item.winner});
+   attachSpecial(r,item.rows);table.set(r.id,item.rows);races.push(describe(r));
+  }
+  if(!races.length)return null;
+  if(!districts.started())districts.start(races.filter(r=>r.type==='usHouse'));
+  const locals=r=>(table.get(r.id)||[]).map(x=>specialLocal(r,x));
+  return makeFrame({year:year(),week:get('weekNum'),t,max:max(),base:0,mode:'game',races,districts,locals,
+    history:hist.comparisons,settings:{home:home(),game:true,specialOnly:true,captureLocals:()=>require('./review').packLocals(table)}});
+ }
  function fromTime(night,byId,t){
-  const localRows=(r,when)=>r.houseLocal?house.rows(night,r,byId.get(r.id),when):night.countyRows(byId.get(r.id),when,r.state);
-  const locals=r=>r.houseLocal?house.locals(night,r,byId.get(r.id),t):localRows(r,t).map(x=>locality(r,x));
+  const localRows=(r,when)=>{
+   const src=byId.get(r.id);
+   if(src?.outside)return when===t?src.publicRows||[]:[];
+   if(r.houseLocal)return house.rows(night,r,src,when);
+   const rows=night.countyRows(src,when,r.state);
+   if(!r.party||when!==t||t!==clock()||rows?.[0]?.mapPrimary||night.scheduledRows)return rows;
+   return require('./county-results').primaryRows(src,r.cs.map(c=>c.v),rows,r.done);
+  };
+  const locals=r=>byId.get(r.id)?.outside?localRows(r,t).map(x=>specialLocal(r,x)):
+   r.houseLocal?house.locals(night,r,byId.get(r.id),t):localRows(r,t).map(x=>locality(r,x));
   // All lookbacks use the same past clock as a displayed count. No later
   // batch, projection or scheduled correction enters this calculation.
   const lookback=(r,county,minutes)=>{
@@ -255,13 +289,17 @@ function gameFeed(get=read,redraw){
    races.push(describe(r));house.attach(r,src,night);byId.set(r.id,src);
   }
   for(const type of ['usSenate','usHouse']){
-   if(!races.some(r=>r.type===type&&!r.party))continue;
    for(const src of night.outsideOf?.(type)||[]){
     if(!src?.cands?.length)continue;
     const reported=src.cands.map(c=>n(c.currentVotes)),called=!!src.result?.called;
     const r=normaliseRace(src,{reported,total:src.ballots,counted:src.result?.counted||0,done:(src.result?.counted||0)>=1},
       {status:src.bound?'runoff':called?'called':sum(reported)>0?'early':'open',cand:called?src.result.index:-1});
-    if(!byId.has(r.id)){races.push(describe(r));byId.set(r.id,src)}
+    if(!byId.has(r.id)){
+     const item=calendar.read(get,src.source||src,type,src.groupKey||'cands',src.party,src.cands,r.done,src);
+     const publicRows=item?.rows||[];
+     attachSpecial(r,publicRows);
+     races.push(describe(r));byId.set(r.id,{...src,publicRows});
+    }
    }
   }
   logCalls(night,races,t);
@@ -277,6 +315,15 @@ function gameFeed(get=read,redraw){
   const frame=makeFrame({year:night.year||year(),week:night.week,t,max:night.maxTime||max(),base:night.clockBase||0,hold:night.context?.senateHoldovers,mode:'desk',
    races,locals,history,districts,settings:{lineStudy,queryTime,...publicAt,...extras(night.year||year(),t,night.maxTime||max(),races),nbc:hasNBC,home:home(),vice:night.context?.vicePresidentSide,game:!!get('nationStats')}});
   frame.settings.hoursList=schedule(frame);
+  if(night.isComplete?.(t) && typeof dd()?.recordHouse==='function') {
+   const ids=new Map(races.filter(r=>r.houseLocal&&!r.party).map(r=>[r.id,r]));
+   if(ids.size)try {
+    dd().recordHouse(night,src=>{
+     const r=ids.get(src.id);
+     return r?.done?house.rows(night,r,src,t,true):null;
+    });
+   } catch(error) { console.warn('[Big Board] Could not retain local House totals',error); }
+  }
   try{past.remember(frame)}catch{}
   frame.settings.priorPace=(r,area)=>past.read(r,frame.year,frame.base,area);
   return frame;
@@ -373,16 +420,22 @@ function gameFeed(get=read,redraw){
      }
      const f={status:win>=0?'called':t<n(scl?.start)?'open':'early',cand:win};
      const r=normaliseRace(src,{reported,counted,total,done:finished},f,{ev:ev(s)});
-     races.push(describe(r));if(rows)countyTable.set(id,rows);
+     races.push(describe(r));if(rows)countyTable.set(id,{src,rows});
     }
    });
   }
+  const visible=r=>{
+   const entry=countyTable.get(r.id);if(!entry)return [];
+   return r.party?require('./county-results').primaryRows(entry.src,r.cs.map(c=>c.v),entry.rows,r.done,{review:t!==clock()}):entry.rows;
+  };
   return makeFrame({year:year(),week:n(get('weekNum')),t,max:max(),base:0,hold:remainingSenators(races),mode:'game',races,
-   locals:r=>(countyTable.get(r.id)||[]).map(row=>locality(r,row)),history:hist.comparisons,districts,settings:{...extras(year(),t,max(),races),home:my,captureLocals:()=>require('./review').packLocals(countyTable)}});
+   locals:r=>visible(r).map(row=>locality(r,row)),history:hist.comparisons,districts,settings:{...extras(year(),t,max(),races),home:my,captureLocals:()=>require('./review').packLocals(new Map(races.filter(r=>countyTable.has(r.id)).map(r=>[r.id,visible(r)])))}});
  }
  let failed=null;
  function snapshot(){
   const night=current(),t=clock();
+  const external=calendar.active(get);
+  if(external.length)return calendarFrame(external,t);
   let result;
   if(night?.races?.length){
    try{result=deskFrame(night,t)}catch(error){if(failed!==night){console.warn('[Big Board] Using native results',error);failed=night}}

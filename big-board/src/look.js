@@ -110,7 +110,7 @@ function subhead26(v,a){
   span('abbr26',abbr),flexText(place,'locality26 locality-name26'));
  const ref=v.reading;
  const meter=ref?{...q,airMeter:true,counted:ref.progress/100,done:false,unknownPct:ref.progress==null}:q;
- const local=county&&q.houseLocal;
+ const local=county&&(q.houseLocal||q.estimated&&r.extra);
  const reporting=progress26(local?{...meter,airMeter:true}:meter,a);
  if(local&&reporting){
   const info=require('./house-card'),mark=info.scope(q);

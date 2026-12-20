@@ -743,7 +743,7 @@ function help(body,v,a){
  if(f.groups.has('usHouse')){
   shortcut('District / county map','X');
   if(v.newLook)shortcut('Fit district / state','Shift+X');
-  if(f.settings.midterms||f.districts?.countySeats&&!f.settings.campaignArchive)shortcut('House by district','Shift+H');
+  if(f.settings.midterms||f.districts?.countySeats)shortcut('House by district','Shift+H');
   if(f.settings.midterms||f.settings.lineStudy)shortcut('Redistricting','Z');
  }
  if(v.race?.hasTowns||f.settings.midterms)shortcut('Town map','U');
@@ -838,7 +838,7 @@ function panels(key,arg,v,a){
   case 'layers':layers(body,v,a);break;
   case 'credits':{
    const source=a.credits?.()||'See SOURCES.md, PORTRAITS.txt and the accompanying licenses in the Big Board directory.';
-   body.append(div('sources-view26','Big Board v1.0.0 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
+   body.append(div('sources-view26','Big Board v1.1.0 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
   }
   case 'years':
    if(v.frame.settings.campaignArchive){campaignYears(body,v,a);break}

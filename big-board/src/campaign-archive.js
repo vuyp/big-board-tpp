@@ -8,10 +8,12 @@ const stateOf=name=>ids.find(s=>s===name||names[s]===name);
 const array=v=>Array.isArray(v)?v:[];
 const valid=r=>r?.cands?.length&&r.cands.some(c=>c?.name&&c.party&&(+c.votes>0||+c.totVotes>0));
 const first=p=>Number(p.voted)||(Number(p.year)+(p.how==='drawn'?1:0));
-function planInUse(record,year,count){
+function planInUse(record,year,count,maxSeat=count){
  if(!record)return null;
  const {plan,prev,key,spec}=record;
- const fits=p=>!!p?.assign&&p.n===count&&first(p)>0&&first(p)<=year&&(!p.until||year<=+p.until);
+ // A party can leave a seat uncontested or an archive can omit a
+ // contest. The saved plan, rather than the row count, defines its size.
+ const fits=p=>!!p?.assign&&p.n>=maxSeat&&p.n>=count&&first(p)>0&&first(p)<=year&&(!p.until||year<=+p.until);
  if(fits(plan))return {key,spec,plan};
  if(fits(prev)&&(!plan?.voted||year<+plan.voted))return {key,plan:prev,spec:prev.spec||spec};
  return null;
@@ -45,7 +47,9 @@ function campaignArchive(get,hist,districts){
   const pres=edition.types.includes('president')?hist.frame(year):null;
   const races=pres?.races.slice()||[];
   const seen=new Set(),plans={},counts=new Map();
-  const records=get('nationStats')?._executiveGlobalModData?.['decision-desk']?.districts?.states;
+  const desk=get('nationStats')?._executiveGlobalModData?.['decision-desk'];
+  const records=desk?.districts?.states;
+  const ledger=desk?.ledger;
   const take=({raw,type,state,district=null,extra=false,cl=null})=>{
    if(!state||!valid(raw))return;
    const index=[type,state,district,extra].join('-');
@@ -58,6 +62,10 @@ function campaignArchive(get,hist,districts){
    const row={...result,id:result.id+(extra?':special':''),senateClass:cl,extra,expected:result.total,unopposed:result.cs.length===1,
     hasCounties:!extra&&type!=='usHouse'&&!!hist.historicalCounty(type,state,year).size,
     lastRound:raw.runoff===true,archivedBallot:true};
+   if(extra && type==='usSenate'){
+    const recorded=hist.historicalCounty(type,state,year,null,row);
+    if(recorded?.size)row.hasCounties=true;
+   }
    hist.seatContext(row,year);
    if(typeof raw.gain==='boolean'&&row.win){
     row.gain=raw.gain;
@@ -91,10 +99,15 @@ function campaignArchive(get,hist,districts){
   if(!races.length)return null;
   const house=races.filter(r=>r.type==='usHouse');
   for(const [s,n]of counts){
-   const source=planInUse(records?.[s],year,n);
-   if(!source?.spec||n===1)continue;
-   if(house.filter(r=>r.state===s).every(r=>Number.isInteger(r.district)&&r.district>=1&&r.district<=n))plans[s]=source;
+   const elected=house.filter(r=>r.state===s);
+   const maxSeat=Math.max(...elected.map(r=>r.district));
+   const kept=ledger?.houseMaps?.[ledger?.houseYears?.[year]?.[s]?.map];
+   const source=kept||planInUse(records?.[s],year,n,maxSeat);
+   if(!source?.spec||!source.plan?.parts)continue;
+   if(elected.every(r=>Number.isInteger(r.district)&&r.district>=1&&r.district<=source.plan.n))plans[s]=source;
   }
+  const localHouse=require('./house-archive').historicalHouse(get,year,plans);
+  for(const r of house)localHouse.attach(r);
   // Statewide returns from other offices appear in the same drawer, but a
   // renumbered seat is not an old result for the present district.
   function history(r,area,before){
@@ -106,7 +119,7 @@ function campaignArchive(get,hist,districts){
    }
    return rows;
   }
-  const locals=r=>r.hasCounties?[...hist.historicalCounty(r.type,r.state,year).values()]:[];
+  const locals=r=>r.houseLocal?localHouse.rows(r):r.hasCounties?[...hist.historicalCounty(r.type,r.state,year,null,r.extra?r:null).values()]:[];
   const draw=Object.keys(plans).length&&districts?districts:null;
   let started=false;
   const yearsFor=type=>table.filter(e=>e.types.includes(type)).map(e=>e.year);

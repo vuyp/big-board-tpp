@@ -344,4 +344,4 @@ function houseReturns(get,atlas,library){
  function reset(){host=null;states.clear();models=new WeakMap()}
  return {attach,locals,rows,reset};
 }
-module.exports={houseReturns};
+module.exports={houseReturns, distribute, block, norm};

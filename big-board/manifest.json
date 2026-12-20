@@ -4,9 +4,9 @@
   "description": "Follow election night on NBC-style maps, compare past elections or let the board follow the count. Press B during a count or Shift+B at the main menu. Live House county results need Decision Desk.",
   "version": {
     "major": 1,
-    "minor": 0,
+    "minor": 1,
     "revision": 0,
-    "string": "v1.0.0"
+    "string": "v1.1.0"
   },
   "required_loader_version": {
     "major": 0,

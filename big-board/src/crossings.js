@@ -15,7 +15,7 @@ function links(v){
  const f=v.frame,ref=!!f.settings.reference;
  const now=v.locals.get(v.county);
  if(excluded(now))return;
- if(ref?!f.settings.midterms:!f.districts?.countySeats||f.settings.campaignArchive||f.settings.simulator)return;
+ if(ref?!f.settings.midterms:!f.districts?.countySeats||f.settings.simulator)return;
  const units=!!(v.towns&&now.parent);
  if(!ref&&units)return;
  const key=[v.state,v.county,units].join('/');

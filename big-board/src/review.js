@@ -19,7 +19,10 @@ function packLocals(table){
    values[j]=r.total;values[j+1]=r.counted;values[j+2]=r.done?1:0;
    values.set(r.votes,j+3);
   }
-  data.set(id,{width,names,values});
+  const details=rows.some(q=>q.houseLocal||q.estimated)?rows.map(q=>({
+   houseLocal:q.houseLocal,estimated:q.estimated,part:q.part,fraction:q.fraction,unit:q.unit
+  })):null;
+  data.set(id,{width,names,values,details});
  }
  return r=>{
   const entry=data.get(r.id);
@@ -27,7 +30,8 @@ function packLocals(table){
   const {width,names,values}=entry;
   return names.map((name,i)=>{
    const j=i*width;
-   return locality(r,{name,total:values[j],counted:values[j+1],done:!!values[j+2],votes:values.subarray(j+3,j+width)});
+   const row=locality(r,{name,total:values[j],counted:values[j+1],done:!!values[j+2],votes:values.subarray(j+3,j+width)});
+   return entry.details?Object.assign(row,{district:r.district},entry.details[i]):row;
   });
  };
 }

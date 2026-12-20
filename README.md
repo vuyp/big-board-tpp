@@ -59,7 +59,7 @@ Big Board can read the game’s own count with just Executive installed. If you�
 | --- | --- |
 | [The Political Process](https://store.steampowered.com/app/1184770/The_Political_Process/) | Tested on **v0.407**. On Linux use the Windows game through Steam Play (Proton). |
 | [Executive](https://github.com/Xoraurea/tpp-executive/releases/tag/b0.1.2-v0.31x-v0.40x) | **Required.** Use **b0.1.2** for TPP v0.40x or a newer compatible build. Older Executive packages with the same version number can contain a pre-v0.4 game page. |
-| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional for the board.** Use **v1.4.2** with Realistic reporting on for the full campaign feed, timed batches and local House results. The built-in US archive and supported native counts work without it. |
+| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional for the board.** Use **v1.5.0** with Realistic reporting on for the full campaign feed, timed batches and local House results. The built-in US archive and supported native counts work without it. |
 | [Better Election Maps, NBC News Edition](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.5.0) | **For live district outlines**, pair Decision Desk with Juanma’s map data. Tested with **v0.5.0** in `modFiles/better-maps`. Keep Congressional district maps enabled in Decision Desk. |
 | Ontari’s Baconator + AdvOp | Optional. The board works alongside Baconator v1.2.0. The [Decision Desk compatibility notes](https://github.com/vuyp/decision-desk-tpp#compatibility) cover the overlapping features. |
 
@@ -84,6 +84,18 @@ In this save, Baker leads PA-07 and McGowan leads in the part of Lehigh County t
 To try this, open **House**, pick a state and district, then choose **Layers → Percent in**. Click a county inside the outline. **Shift+H** shows how the county voted in its other districts.
 
 The game gives us the district totals. In a seat that crosses county lines, **Est. vote** means the board split the reported votes using your saved map and Decision Desk’s reporting schedule. Each candidate’s county figures add up to their current district total. A seat inside one county uses the exact count.
+
+## County results in past elections
+
+Press **Shift+B** in a loaded campaign. Choose **House** and the year, open a seat and click a county inside the district. The earlier election in this screenshot is PA-08 in 2034.
+
+![The Luzerne County portion of PA-08, with all three candidates and the district winner below](docs/archive-pa08.png)
+
+With Decision Desk v1.5, newly completed House counts can retain the local figures shown on election night. For older contests the board can estimate the county breakdown if the map survives. If the save contains only seat totals, the board shows numbered results. It never substitutes a later map.
+
+## Primaries and specials
+
+On a primary night the board checks each candidate’s public total before accepting a county breakdown from Better Election Maps. For a special, open the election in Baconator’s Special Elections first, then press **B**. The county card follows the selected contest. **Est. vote** marks local estimates.
 
 ## Try the 2026 replay
 

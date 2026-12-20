@@ -54,7 +54,7 @@ function subhead(v,actions){
   const bar=div('meter-fill');bar.style.width=(r0.done?100:clip(r0.counted*100,0,100))+'%';
   const readout=button('reported','Show vote remaining',()=>actions.panel('stats'),
    div('reported-num',span('',counted),span('reported-small','% in')),div('meter',bar));
-  if(county&&r0.houseLocal){
+  if(county&&(r0.houseLocal||r0.estimated&&r.extra)){
    const info=require('./house-card'),mark=info.scope(r0);
    if(mark)readout.prepend(span('house-scope26',mark));
    readout.title=info.source(r0);readout.setAttribute('aria-label',readout.title+' • '+counted+'% in • Statistics');

@@ -49,6 +49,7 @@ function createBoard(cfg){
  toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
  let W=1440,H=810,f=cfg.frame,v=null,active=true,panelName=null,option=null,notifyTimer=0,autoTimer=0,layoutJob=0;
  let type=f.types[0],state=null,rid=null,county=null,party=null,popular=false,mapMode='call',historyCount=0,road=null,backPrior=null;
+ if(f.settings.specialOnly&&f.races.length===1){state=f.races[0].state;rid=f.races[0].id}
  let panelPen=null,panelPad=null;
  let amountsOn=false,overview=false,detail=false,dual=false,countySheet=false,currentDistrict=null,lastPanelTarget=null,showControls=false,queued=null,deferTimer=0;
  const pointers=new Set(),book={};
@@ -924,10 +925,15 @@ function createBoard(cfg){
   const dist=state&&type==='usHouse'&&(stateRaces.length>1||race?.houseLocal&&f.districts?.seatCount?.(state)>1);
   if(dist&&currentDistrict?.stateId!==state)currentDistrict=f.districts?.(state)||null;
   if(!dist)currentDistrict=null;
-  const hasDistrict=!!currentDistrict?.districts?.length;
+  const building=dist&&f.districts?.waiting?.(state);
+  const grid=dist&&!currentDistrict&&!building&&!f.settings.reference&&!road&&
+   (overview||!race?.hasCounties)&&!stateRaces.some(s=>s.territory?.length)&&stateRaces.length>1
+   ? require('./seat-grid').seats(state,stateRaces) : null;
+  const actual=currentDistrict||grid;
+  const hasDistrict=!!actual?.districts?.length;
   if(!dist||!race?.hasCounties)detail=false;
   else if(county&&hasDistrict)detail=true;
-  const context=hasDistrict&&(newLook||race?.houseLocal)?districtContext(currentDistrict):currentDistrict;
+  const context=hasDistrict&&(newLook||race?.houseLocal)?districtContext(actual):actual;
   const districtView=hasDistrict&&!detail?context:null;
   const districtMask=detail&&context?(towns?.districts||(context.geographic?context.districts:context.national))?.find(d=>d.number===Number(race?.district)):null;
   const districtLayers=districtMask&&context?.geographic?(towns?.districts||context.districts):null;
@@ -945,7 +951,7 @@ function createBoard(cfg){
    }
   }
   const houseMap=type==='usHouse'&&!state&&f.districts?.read?f.districts:null;
-  const waiting=state&&dist&&!districtView&&f.districts?.waiting?.(state);
+  const waiting=building&&!districtView;
   const balance=chamber(type,races,party?null:f.hold);
   const shown=state?(county?locals.get(county):race):nationalR;
   const whatif=road?.model(f)||null;
@@ -1029,12 +1035,16 @@ function createBoard(cfg){
   if(view.reading?.pres)view.hist=require('./camera26').paperHistory(view.hist,view.reading);
   // The county hits, labels, bubbles and seat outlines use the very
   // same coordinate system. Hold on to the county layer during a redraw.
-  if(race?.houseLocal&&dist&&!districtView&&(!districtLayers||!context?.sections?.[race.district]))view.noPortionMap=true;
+  if(race?.houseLocal&&dist&&!districtView&&(!districtLayers||!context?.sections?.[race.district])){
+   view.noPortionMap=!!waiting||!locals.size;
+   view.countyFootprint=!view.noPortionMap;
+   if(view.countyFootprint){view.districtMask=null;view.districtLayers=null;}
+  }
   if(race?.houseLocal&&context?.geographic&&context.sections?.[race.district]){
    view.sections=context.sections[race.district];
    if(districtView&&!allDistricts&&!view.sheet)view.planAreas=view.sections;
   }
-  if((newLook||race?.houseLocal&&!overview)&&type==='usHouse'&&!f.settings.reference&&districtView&&!allDistricts&&!view.sheet){
+  if((newLook||race?.houseLocal&&!overview)&&type==='usHouse'&&!f.settings.reference&&districtView&&!districtView.grid&&!allDistricts&&!view.sheet){
    view.planSeat=districtView.districts.find(d=>d.number===Number(race?.district)&&d.d);
   }
   if(view.planSeat&&!race.hasCounties&&districtView?.fromPlan&&districtView.countyLines){

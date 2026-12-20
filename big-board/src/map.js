@@ -196,7 +196,7 @@ function mapLayer(stage,handlers){
  };
  const world=()=>{
   const extra=v.volume&&!v.volume.columnOnly?39:v.layer&&!legend.hidden?(W-v.mapInset>=584?48:103):0;
-  const inset=v.volume||v.frameSeat||v.newLook&&v.districtLayers||v.layer?Math.max(0,v.mapInset):0;
+  const inset=v.volume||v.districtView?.grid||v.frameSeat||v.newLook&&v.districtLayers||v.layer?Math.max(0,v.mapInset):0;
   if(v.districtView){
    const a=v.districtView.viewBox.map(Number);
    const state=fit(a,Math.max(72,W-132-inset),H-42-extra,30+inset,21+extra);
@@ -580,9 +580,9 @@ function mapLayer(stage,handlers){
  }
  function drawLabels(pin){
   smallTargets=[];
-  if(!v.labels&&!v.road?.showEV)return;
+  if(!v.labels&&!v.road?.showEV&&!v.districtView?.grid)return;
   ctx.save();ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round';
-  const w=clip(W/50,14,23);
+  const w=v.districtView?.grid?clip(camera.k*30,16,52):clip(W/50,14,23);
   const used=occupied(pin);
   // A compact touch target in the Atlantic gives the smallest states the
   // same usable area as inland states. It only appears in labelled views.
@@ -672,6 +672,8 @@ function mapLayer(stage,handlers){
   if(v.shown?.unmapped){status.textContent=v.shown.total?'Separate return • No geographic area':'No votes reported in this area';status.hidden=false}
   else if(unmappedOnly){status.textContent='Alaska reports by district • Find to view';status.hidden=false}
   else if(v.waiting){status.textContent='Loading districts';status.hidden=false}
+  else if(v.districtView?.grid){status.textContent=v.frame.settings.campaignArchive?'Districts • No saved map':'District results';status.hidden=false}
+  else if(v.countyFootprint){status.textContent='County coverage • Split lines unavailable';status.hidden=false}
   else if(v.noPortionMap){status.textContent='County boundaries unavailable • F for results';status.hidden=false}
   else if(v.houseMap?.busy()){
    const progress=v.houseMap.progress?.();
@@ -776,12 +778,12 @@ function mapLayer(stage,handlers){
    polygon(s,v.newLook?null:'rgba(255,241,118,.12)',v.newLook?'#ffbd3b':colors.yellow,v.selection?2.4:v.newLook?5:3.9);
   }
   if(v.districtLayers)ctx.restore();
-  water.paint(ctx,neighbors,camera,frame,states[v.state],v,selected);
+  if(!v.districtView?.grid)water.paint(ctx,neighbors,camera,frame,states[v.state],v,selected);
   ctx.restore();
   bubbles();
   const pin=pinBox();
   const readings=localReadings(pin,fade);
-  if(!v.labels&&!v.volume)drawCities(neighbors,fade,v.selection?[]:selected,pin,readings);
+  if(!v.labels&&!v.volume&&!v.districtView?.grid)drawCities(neighbors,fade,v.selection?[]:selected,pin,readings);
   if(readings)smallTargets=[];else drawLabels(pin);
   drawPin(pin,fade);
   paintHover();
@@ -884,7 +886,7 @@ function mapLayer(stage,handlers){
   }
   stage.style.width=W+'px';stage.style.height=H+'px';
   sizes();
-  const id=(v.noPortionMap?'pending:':'')+(v.airCity?.k||'')+(v.towns?'town':v.frame.settings?.midterms?'mid':'')+(v.state||'us')+'|'+(v.planSeat||v.districtLayers?(v.statewideFrame&&!(v.detail&&v.sections)?'statewide':v.race.id)+'x'+v.mapInset:'')+'|'+!!v.districtView+'|'+!!v.districtView?.fromPlan+'|'+!!v.road+'|'+!!v.locals.size+'|'+!!v.coverage.size+'|'+!!v.nationMap+'|'+(comparison?'compare'+v.mapInset:'')+'|'+(v.volume?'volume'+v.mapInset:'')+(!v.state&&v.lists?.page?'flt':'')+'|'+W+'|'+H;
+  const id=(v.districtView?.grid?'grid:'+v.stateRaces.length+':':v.countyFootprint?'coverage:'+v.race?.id+':':'')+(v.noPortionMap?'pending:':'')+(v.airCity?.k||'')+(v.towns?'town':v.frame.settings?.midterms?'mid':'')+(v.state||'us')+'|'+(v.planSeat||v.districtLayers?(v.statewideFrame&&!(v.detail&&v.sections)?'statewide':v.race.id)+'x'+v.mapInset:'')+'|'+!!v.districtView+'|'+!!v.districtView?.fromPlan+'|'+!!v.road+'|'+!!v.locals.size+'|'+!!v.coverage.size+'|'+!!v.nationMap+'|'+(comparison?'compare'+v.mapInset:'')+'|'+(v.volume?'volume'+v.mapInset:'')+(!v.state&&v.lists?.page?'flt':'')+'|'+W+'|'+H;
   const moved=key!==id;
   const reframed=!!(before&&v.frameSeat&&v.statewideFrame!==before.statewideFrame);
   if(reframed)following=false;
@@ -905,7 +907,8 @@ function mapLayer(stage,handlers){
      const coords=v.race.parts?.[q.k];
      return coords?{...q,p:coords[0],b:coords[1]}:q;
     });
-   }else geo=v.noPortionMap?[]:v.state?((v.coverage.size||v.locals.size)&&!(v.frame.settings?.reference&&!v.frame.settings?.regions?.AK&&v.state==='AK')?localShapes(v.state,v):[]):nationally;
+   }else if(v.countyFootprint)geo=localShapes(v.state,v).filter(q=>v.locals.has(q.k));
+   else geo=v.noPortionMap?[]:v.state?((v.coverage.size||v.locals.size)&&!(v.frame.settings?.reference&&!v.frame.settings?.regions?.AK&&v.state==='AK')?localShapes(v.state,v):[]):nationally;
    canvas.setAttribute('aria-label',v.race?.houseLocal&&v.state&&!v.overview?names[v.state]+' district '+v.race.district+' • '+(v.race.estimatedAreas?'estimated county results':'county result')+' • Select a county or press F':v.state?names[v.state]+' '+(v.districtView?'districts':v.towns?.countyFirst?'cities and townships':v.towns?'town results':'county results'):'United States election results');
    clearHover();stopFlight();home=world();
    // A comparison column or an updated layer can change the available

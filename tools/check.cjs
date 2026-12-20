@@ -44,3 +44,5 @@ for (let t = 0; t <= 36000; t += 300) {
 }
 for (const kind of ['national','race','county','projection']) assert(kinds.has(kind));
 console.log(manifest.version.string, '2026 archive, studio guide and replay passed');
+
+require('./elections.cjs');

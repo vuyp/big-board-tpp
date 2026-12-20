@@ -7,7 +7,7 @@ const fs=require('fs');
 // Calling a map producer for every state on the UI thread is costly. Generate
 // only maps for saved, existing district plans. Never request new districting.
 function districtAtlas(get,dd,redraw){
- const cache=new Map(),miss=new Set(),queue=new Set();
+ const cache=new Map(),miss=new Set(),queue=new Set(),tried=new Map();
  let inArchive=null,historyCache=new WeakMap();
  const records=()=>inArchive||get('nationStats')?._executiveGlobalModData?.['decision-desk']?.districts?.states;
  const pool=new Set(),pending=new Set();
@@ -19,7 +19,7 @@ function districtAtlas(get,dd,redraw){
   if(!parts?.length||!Number.isInteger(plan.n))return null;
   const prior=membership.get(s);
   if(prior?.source===parts)return prior;
-  const rows=get(s.toLowerCase()+'Stats')?.counties;
+  const rows=records()?.[s]?.names?.map(name=>({name}))||get(s.toLowerCase()+'Stats')?.counties;
   if(!Array.isArray(rows)||rows.length!==parts.length)return null;
   const byName=new Map(),bySeat=new Map();
   for(const [i,area]of parts.entries()){
@@ -65,7 +65,7 @@ function districtAtlas(get,dd,redraw){
   if(!building)return;
   finish();redraw?.(null,true);
  }
- const flush=()=>{finish();membership.clear();cache.clear();miss.clear();started=false;closed=false;reader=null;inArchive=null;total=0};
+ const flush=()=>{finish();membership.clear();cache.clear();miss.clear();tried.clear();started=false;closed=false;reader=null;inArchive=null;total=0};
  function close(){closed=true;finish()}
  function expired(slot){
   if(!pool.has(slot)||closed)return;
@@ -74,23 +74,15 @@ function districtAtlas(get,dd,redraw){
   kill(slot);
   if(!pool.size)complete();else if(state)redraw?.(state,false);
  }
- function kick(slot){
-  clearTimeout(slot.timer);
-  if(closed||slot.state||!pool.has(slot))return;
-  const worker=slot.worker;
-  while(queue.size){
-   const state=queue.values().next().value;
-   queue.delete(state);
-   if(!names[state]||cache.has(state))continue;
-   try{
-    const rec=records()?.[state];
+ function prepare(state,rec){
+    if(!rec||!reader)return null;
     const stats=get(state.toLowerCase()+'Stats');
     const {plan,spec,key,prev}=rec||{};
-    if(!plan?.assign||!spec||!stats?.counties?.length||plan.n<2)continue;
-    const text=reader.countyFile(state);if(!text)continue;
+    if(!plan?.assign||!spec||!rec.names?.length&&!stats?.counties?.length||plan.n<2)return null;
+    const text=reader.countyFile(state);if(!text)return null;
     const regions=require('../data/'+state+'.json');
     const targets=new Map(regions.map(c=>[c.k,centroid(c.d)]));
-    const labels=stats.counties.map(c=>String(c.name));
+    const labels=rec.names||stats.counties.map(c=>String(c.name));
     const centers=Object.fromEntries(labels.map(n=>[n,targets.get(countyKey(state,n))]));
     let boxes;
     if(state==='HI'){
@@ -106,10 +98,25 @@ function districtAtlas(get,dd,redraw){
       boxes[label]=[x,y,right-x,bottom-y];
      }
     }
-    worker.postMessage({state,text,key,boxes,spec:{pops:spec.pops,cells:spec.cells,seats:spec.seats,v:spec.v},
+    return {state,text,key,boxes,parts:plan.parts,spec:{pops:spec.pops,cells:spec.cells,seats:spec.seats,v:spec.v},
      n:plan.n,assign:plan.assign,names:labels,keys:labels.map(name=>countyKey(state,name)),bounds:states[state].b,centers,
      previous:prev?.assign&&prev.assign!==plan.assign?{assign:prev.assign,n:prev.n,
-      census:plan.census||spec.pops,spec:prev.spec&&JSON.stringify(prev.spec)!==JSON.stringify(spec)?prev.spec:null}:null});
+      census:plan.census||spec.pops,spec:prev.spec&&JSON.stringify(prev.spec)!==JSON.stringify(spec)?prev.spec:null}:null};
+ }
+ function kick(slot){
+  clearTimeout(slot.timer);
+  if(closed||slot.state||!pool.has(slot))return;
+  const worker=slot.worker;
+  while(queue.size){
+   const state=queue.values().next().value;
+   queue.delete(state);
+   if(!names[state]||cache.has(state))continue;
+   try{
+    const rec=records()?.[state];
+    const payload=prepare(state,rec);
+    if(!payload)continue;
+    const plan=rec.plan;
+    worker.postMessage(payload);
     pending.add(state);slot.state=state;slot.plan=plan;slot.signature=signature(state,rec);
     slot.timer=setTimeout(()=>expired(slot),14000);
     return;
@@ -150,7 +157,7 @@ function districtAtlas(get,dd,redraw){
    const dep=path.resolve(folder,'..','decision-desk');
    if(!fs.existsSync(file)||!fs.existsSync(path.join(dep,'src','game','mapdata.js')))return;
    if(!/^[a-zA-Z0-9 _.-]+$/.test(path.basename(folder)))return;
-   reader=require(path.join(dep,'src','game','mapdata.js'));
+   reader=dd().mapdata||require(path.join(dep,'src','game','mapdata.js'));
    if(!reader.available())return;
    const codes=[...new Set(rows.filter(r=>r.district!=null&&records()[r.state]?.plan?.n>1).map(r=>r.state))];
    if(!codes.length)return;
@@ -182,7 +189,27 @@ function districtAtlas(get,dd,redraw){
    }
    return null;
   }
-  if(inArchive||!names[state]||miss.has(state))return null;
+  if(!names[state])return null;
+  const rec=records()?.[state],token=rec&&signature(state,rec);
+  if(rec&&token&&tried.get(state)!==token&&reader?.available()){
+   // Retry once on demand after a worker timeout, module URL failure or
+   // a map which only became available after the opening frame.
+   tried.set(state,token);
+   try{
+    const payload=prepare(state,rec);
+    if(payload){
+     const modBase=path.resolve(__dirname,'../../decision-desk/src');
+     const mod=file=>require(path.join(modBase,file));
+     const data=require('./plan-shapes').build(payload,{alignment:require('./alignment'),
+      util:mod('util/rng.js'),svg:mod('engine/geo/svg.js'),mesh:mod('engine/geo/mesh.js'),layout:mod('engine/districts/layout.js')});
+     if(data?.districts?.length){
+      cache.set(state,data);miss.delete(state);historyCache.set(rec.plan,{signature:token,view:data});
+      return data;
+     }
+    }
+   }catch{}
+  }
+  if(inArchive||miss.has(state)&&!rec)return null;
   const atlas=dd()?.atlas;
   // Compatible stand-by for prior Decision Desk versions with a settled map.
   try{

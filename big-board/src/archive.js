@@ -71,11 +71,11 @@ function archive(get){
   }
   return fields.size?fields:null;
  }
- function historicalCounty(type,s,yr,co){
-  const key=type+'_'+s+'_'+yr;
+ function historicalCounty(type,s,yr,co,ballot=null){
+  const key=type+'_'+s+'_'+yr+(ballot?'_'+ballot.id+'_'+ballot.total:'');
   if(!indexed.has(key)){
    const map=new Map(),namesIn=array(ledger()?.names?.[s]);
-   const record=list(type,s).find(r=>r.year===+yr);
+   const record=ballot||list(type,s).find(r=>r.year===+yr);
    // One year can contain a November vote, a later runoff or another
    // Senate seat. Only a complete match to the archived result is safe.
    let fields;
