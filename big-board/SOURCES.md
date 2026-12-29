@@ -1,4 +1,4 @@
-# Big Board v1.1.1 • References and data notes
+# Big Board v1.1.2 • References and data notes
 
 This is an independent fan-made election-night view for The Political Process. NBC News, NBCUniversal, Code and Theory, Steve Kornacki and the makers of the game have no affiliation with this mod. Names and station marks identify the broadcast being studied. The interface was built from observations of public broadcasts and design exhibits. The software, proprietary fonts and production feeds used inside the studio are unavailable.
 
@@ -141,7 +141,7 @@ A state result is independent of its prior cycles. Campaign votes and comparison
 
 ### Live House votes by county
 
-- The Political Process 0.407 supplies a district result for each House race. Decision Desk 1.5.1 releases it in batches. Its allocation of presidential or other statewide returns to districts describes a different contest. Big Board leaves official district votes, projections and the game clock under the control of the game and its mods.
+- The Political Process 0.409 supplies a district result for each House race. Decision Desk 1.5.2 releases it in batches. Its allocation of presidential or other statewide returns to districts describes a different contest. Big Board leaves official district votes, projections and the game clock under the control of the game and its mods.
 - The saved Decision Desk plan identifies the district pieces of each county. The board traces those pieces on the district mesh. A seat wholly inside one county has a single exact result, including when the district occupies only part of that county. A seat spanning several counties shows estimated local counts. The **Est. vote** label remains at the end of the night. In **Percent in**, each area’s shade, map value and meter follow the reporting schedule for that portion. The district continues to use the percentage from Decision Desk.
 - The estimate uses the calibrated population and party mix of each piece and its county’s ballot weight. It advances with public district reports using Decision Desk’s area releases and county schedules. The desk weights whole counties when setting a district clock, even for a small part. If a published district batch exceeds what the parts already reporting can hold, the board distributes the excess to eligible parts in the order of their scheduled releases. A House portion can therefore report at a different pace from a statewide race in that county. A county whose polls close later stays at zero until that closing. Method bars show estimated progress, with no candidate vote assigned to a particular voting method.
 - Each new batch is fitted to the local weights and rounded to preserve every candidate’s published total. The calculation never uses unreported candidate votes. Candidates of the same party receive the same party weighting. Corrections can reduce counts. Local figures do not create projections. The model is deterministic, including when reviewing an earlier count.
@@ -152,7 +152,7 @@ A state result is independent of its prior cycles. Campaign votes and comparison
 
 - In a campaign archive, an election-year map takes priority. The board checks names, county membership and per-candidate sums before reusing a completed count. Otherwise it estimates older county portions from the saved district shares, census and surviving county returns from that election or earlier. A later set of boundaries is never substituted for a missing map.
 - For primaries the board can read the loaded Better Election Maps module. It matches candidates by ID or a unique name, and accepts a county breakdown only when it adds up to the public vote for every candidate and respects poll closings. If the views are on different batches, the board keeps the current reporting feed.
-- For specials, Baconator’s calendar controls reporting. The board can reconcile small rounding differences across counties with existing votes. Where a local breakdown is absent, an estimate uses the published candidate counts and the campaign’s county or district data. These estimates do not trigger projections.
+- Calendar specials use Baconator’s reported votes. For Senate specials with county results but no reporting schedule, Decision Desk uses its county clocks. Without it, Big Board uses the game’s reporting progress. When only the district total is available, Big Board estimates the local split using the saved plan or the game’s list of counties in each district. Estimates never trigger projections.
 
 ### How the live numbers differ
 

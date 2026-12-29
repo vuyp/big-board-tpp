@@ -26,7 +26,7 @@ const {exitPoll}=require('./exitpoll');
 const title=t=>div('sub-title',t);
 const note=t=>div('note',t);
 const stateLine=r=>r.district!=null?r.state+' – '+r.district:names[r.state]||r.state;
-const kind=r=>r.party?' • '+r.party: r.extra?' • Special':'';
+const kind=r=>(r.extra?' • Special':'')+(r.party?' • '+r.party:'');
 const pctIn=r=>r.unknownPct?r.total?'Share in unavailable':'Awaiting returns':displayPct(r.counted,r.done)+'% in';
 const status=r=>r.win?r.simulator&&r.done?'Winner':'Projected':r.status==='open'?r.simulator?'Awaiting votes':'Polls open':textFor[r.status]||'Counting';
 const tag=(txt,side='U')=>{const badge=span('tag',txt);badge.style.setProperty('--tag-color',colors[side]||side);return badge};
@@ -838,7 +838,7 @@ function panels(key,arg,v,a){
   case 'layers':layers(body,v,a);break;
   case 'credits':{
    const source=a.credits?.()||'See SOURCES.md, PORTRAITS.txt and the accompanying licenses in the Big Board directory.';
-   body.append(div('sources-view26','Big Board v1.1.1 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
+   body.append(div('sources-view26','Big Board v1.1.2 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
   }
   case 'years':
    if(v.frame.settings.campaignArchive){campaignYears(body,v,a);break}

@@ -57,7 +57,12 @@ function earlier(p,latest){
  if(!p||p.t>=latest.t)return latest;
  const {queryTime,captureLocals,exitPoll,outlook,...shared}=latest.settings;
  const when=queryTime?.(p.t);
- const locals=p.locals||when?.locals;
+ // Mixed nights keep the calendar's published rows with the checkpoint.
+ // Other races still use the desk's historical clocks.
+ const locals=p.locals&&when?.locals?r=>{
+  const saved=p.locals(r);
+  return saved.length?saved:when.locals(r);
+ }:p.locals||when?.locals;
  if(!locals)return latest;
  const f=makeFrame({...p,locals,history:latest.history,districts:latest.districts,
   settings:{...shared,...(when||{}),review:true}});

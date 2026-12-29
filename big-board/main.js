@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Big Board  •  Executive b0.1.2 plug-in, The Political Process 0.407
+ * Big Board  •  Executive b0.1.2 plug-in, The Political Process 0.409
  * No game replacements. The only controls the view operates in the host game
  * are its native speed, skip and close buttons and the explicitly labelled
  * Calculate + watch action in the standalone simulator. Preferences are
@@ -217,6 +217,7 @@ ui.init=function init(){
   if(owner===host){queue(true);return}
   clear();
   host=owner;player=playback(owner);polling=0;planOpen=settings.auto;
+  feed.rememberBallot();
   fonts().catch(err=>console.warn(LOAD_TAG,err));
   launch=launchButton(host);positionLaunch();
   triggerTimer=setTimeout(()=>tick(true),125);
@@ -267,6 +268,6 @@ ui.init=function init(){
  ui.open=()=>open();ui.close=close;ui.replay=replay;
  ui.reference=()=>{if(!alive())return open(2026,true)};
  ui.isOpen=()=>!!bb;
- console.log(LOAD_TAG,'v1.1.1 ready');
+ console.log(LOAD_TAG,'v1.1.2 ready');
 };
 module.exports=ui;

@@ -25,7 +25,7 @@ function rail26(v,a){
   btn('Reset zoom, ink and overlays • 0 fits the map','Reset',a.reset26,false,'reset26')));
  const main=group(btn('Select an office • '+office(type),officeLabels[type]||office(type),()=>a.panel('races'),true,'main-key'));
  if(state)main.append(btn(v.sheet?'Back to filtered map':'United States • Home',div('game-link',icon('left',14,3),'USA'),v.sheet?()=>a.pickList(v.race):a.national,false,'usa-key'));
- for(const p of v.parties.length>1?v.parties:[])main.append(btn('Show '+p+' primary',({D:'Dem',R:'GOP',N:'All'})[p]||p,()=>a.setParty(p),v.party===p,p+'-key'));
+ for(const p of v.parties.length>1?v.parties:[])main.append(btn(p?'Show '+p+' primary':'Show general elections',p?({D:'Dem',R:'GOP',N:'All'})[p]:'Gen',()=>a.setParty(p),v.party===p,p?p+'-key':'general-key'));
  out.append(main);
  const year=group(btn(ref?'Results archive':'Current election',String(f.year),()=>{
   if(v.historyCount)a.goToYear(-1);else a.panel(ref?'years':'clock');

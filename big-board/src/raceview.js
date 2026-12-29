@@ -75,9 +75,10 @@ function sideHeading(v,main,small='',go){
 }
 function resultBar(r,v,a,large=false){
  const rows=(r.total?r.sorted:r.cs).slice(0,2);
- const title=div('duo-label26',flexText(shortOffice(r.type),'side-title26'));
+ const heading=shortOffice(r.type)+(r.extra?' • Special':'');
+ const title=div('duo-label26',flexText(heading,'side-title26'));
  if(r.unopposed)title.append(span('small-notice26','Unopposed'));
- const box=button('split-contest26'+(large?' feature26':''),office(r.type)+' • '+names[r.state],()=>!v.overview&&v.race?.id===r.id?a.unpick():a.choose(r,v.hasDistrict?null:v.county),title);
+ const box=button('split-contest26'+(large?' feature26':''),heading+' • '+names[r.state],()=>!v.overview&&v.race?.id===r.id?a.unpick():a.choose(r,v.hasDistrict?null:v.county),title);
  box.dataset.race=r.id;
  const result=div('duo-pair26');
  const sumBoth=sum(rows,q=>q.v);

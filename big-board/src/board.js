@@ -48,7 +48,8 @@ function createBoard(cfg){
  root.append(rig);rig.append(stage);stage.append(headline,left,drawing,drawerBox,metrics,targetBox,knobs,rail,foot,overlay,toast);
  toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
  let W=1440,H=810,f=cfg.frame,v=null,active=true,panelName=null,option=null,notifyTimer=0,autoTimer=0,layoutJob=0;
- let type=f.types[0],state=null,rid=null,county=null,party=null,popular=false,mapMode='call',historyCount=0,road=null,backPrior=null;
+ const firstOffice=play&&f.types.find(key=>f.groups.get(key)?.some(r=>!r.extra));
+ let type=firstOffice||f.types[0],state=null,rid=null,county=null,party=null,popular=false,mapMode='call',historyCount=0,road=null,backPrior=null;
  if(f.settings.specialOnly&&f.races.length===1){state=f.races[0].state;rid=f.races[0].id}
  let panelPen=null,panelPad=null;
  let amountsOn=false,overview=false,detail=false,dual=false,countySheet=false,currentDistrict=null,lastPanelTarget=null,showControls=false,queued=null,deferTimer=0;
@@ -848,13 +849,14 @@ function createBoard(cfg){
   const first=backTo||matching.find(r=>r.party===party)||matching[0]||options.find(r=>r.party===party)||options[0];
   state=first?remember:null;
   if(first){
-   rid=first.id;
+   rid=first.id;party=first.party||null;
    if(matching.includes(first))county=old;
    if(county&&type==='usHouse')detail=true;
   }
   else{
-   const unique=[...new Set(list.map(r=>r.state))];
-   if(unique.length===1){state=unique[0];rid=(list.find(r=>r.party===party)||list[0]).id}
+   const ballot=list.filter(r=>(r.party||null)===(party||null));
+   const choices=ballot.length?ballot:list;
+   if(choices.every(r=>r.state===choices[0].state)){state=choices[0].state;rid=choices[0].id}
   }
   overview=!!(state&&t==='usHouse'&&options.length>1&&!county);
   render();
@@ -863,7 +865,9 @@ function createBoard(cfg){
  }
  function setParty(p){
   closePanel();party=p;rid=null;county=null;historyCount=0;
-  if(!f.groups.get(type).some(r=>r.party===party&&r.state===state))state=null;
+  const choices=f.groups.get(type).filter(r=>(r.party||null)===party);
+  if(!choices.some(r=>r.state===state))state=null;
+  if(choices.length===1&&choices[0].extra){state=choices[0].state;rid=choices[0].id;overview=false}
   render();
  }
  function increment(k){
@@ -898,11 +902,14 @@ function createBoard(cfg){
   if(type==='usHouse')f.settings.openPlans?.();
   const all=f.groups.get(type)||[];
   const parties=[...new Set(all.map(r=>r.party).filter(Boolean))].sort();
+  // A special primary can share an office with general elections.
+  // Keep the general ballot selectable alongside both party ballots.
+  if(parties.length&&all.some(r=>!r.party))parties.unshift(null);
   if(parties.length&&!parties.includes(party)){
    party=parties.includes(cfg.playerParty)?cfg.playerParty:parties[0];
   }
   if(!parties.length)party=null;
-  const races=party?all.filter(r=>r.party===party):all;
+  const races=parties.length?all.filter(r=>(r.party||null)===party):all;
   const groups=new Map();
   for(const r of races){
    if(!groups.has(r.state))groups.set(r.state,[]);

@@ -95,6 +95,30 @@ function traceReader(){
  }
  return {reset,read};
 }
+// Baconator stores the other statewide offices by election year and
+// reporting week. Read the ballot even if a special is the front tab.
+function statewide(year,week,provider=globalThis.lieutenantGovernor){
+ const offices=new Map();
+ if(!provider)return offices;
+ function add(type,source){
+  if(!type||offices.has(type)||typeof source?.existingYear!=='function')return;
+  try{
+   const night=source.existingYear(year)?.night;
+   for(const [key,race] of Object.entries(night||{})){
+    if(+race?.week!==week||!race?.cands?.length)continue;
+    const [state,side,round]=key.split('|');
+    const party=side==='general'?null:side==='Democrat'?'D':side==='Republican'?'R':'N';
+    const entry={race,party,state,stage:party?round==='runoff'?'primaryRunoff':'primary':'general'};
+    if(!offices.has(type))offices.set(type,[]);
+    offices.get(type).push(entry);
+   }
+  }catch{} // Some older editions expose no saved night for this year.
+ }
+ add('ltGovernor',provider.elections);
+ add('attorneyGeneral',provider.agElections);
+ for(const item of arr(provider.statewide))add(item.key,item.elections);
+ return offices;
+}
 function gameFeed(get=read,redraw){
  const track=traceReader(),past=require('./pastpace').priorPace();
  const dd=()=>globalThis.DecisionDesk||globalThis.Executive?.mods?.registry?.['decision-desk']?.exports;
@@ -138,6 +162,7 @@ function gameFeed(get=read,redraw){
   if(!property||!names[r.state])return r;
   const areas=get(r.state.toLowerCase()+'Stats')?.[property];
   if(!Array.isArray(areas))return r;
+  if(r.type==='usHouse'&&areas.length)r.atLarge=areas.length===1&&+r.district===1;
   const x=areas[+r.district-1];
   const unit=+x?.district===+r.district?x:areas.find(d=>+d?.district===+r.district);
   if(Array.isArray(unit?.counties)&&unit.counties.length)r.territory=unit.counties.filter(n=>typeof n==='string');
@@ -199,23 +224,29 @@ function gameFeed(get=read,redraw){
   r.estimatedAreas=rows.some(row=>row.estimated);
   if(rows[0]?.houseLocal)r.houseLocal=true;
  }
- function calendarFrame(items,t){
+ function addSpecial(item,races,table,byId){
+  if(!item||byId?.has(item.id)||table.has(item.id))return;
+  const r=normaliseRace(item,{reported:item.reported,counted:item.counted,done:item.done,total:item.ballots},
+   {status:item.called&&item.winner>=0?'called':item.total?'early':'open',cand:item.winner});
+  attachSpecial(r,item.rows);
+  table.set(r.id,item.rows);
+  if(byId)byId.set(r.id,{...item,publicRows:item.rows});
+  races.push(describe(r));
+ }
+ function calendarFrame(items,t,api){
+  priorYear=year();
   const table=new Map(),races=[];
-  for(const item of items){
-   const r=normaliseRace(item,{reported:item.reported,counted:item.counted,done:item.done,total:item.ballots},
-    {status:item.called&&item.winner>=0?'called':item.total?'early':'open',cand:item.winner});
-   attachSpecial(r,item.rows);table.set(r.id,item.rows);races.push(describe(r));
-  }
+  for(const item of items)addSpecial(item,races,table);
   if(!races.length)return null;
   if(!districts.started())districts.start(races.filter(r=>r.type==='usHouse'));
   const locals=r=>(table.get(r.id)||[]).map(x=>specialLocal(r,x));
-  return makeFrame({year:year(),week:get('weekNum'),t,max:max(),base:0,mode:'game',races,districts,locals,
+  return makeFrame({year:year(),week:calendar.heldWeek(get,api),t,max:max(),base:0,mode:'game',races,districts,locals,
     history:hist.comparisons,settings:{home:home(),game:true,specialOnly:true,captureLocals:()=>require('./review').packLocals(table)}});
  }
  function fromTime(night,byId,t){
   const localRows=(r,when)=>{
    const src=byId.get(r.id);
-   if(src?.outside)return when===t?src.publicRows||[]:[];
+   if(src?.outside)return when===t&&when===clock()?src.publicRows||[]:[];
    if(r.houseLocal)return house.rows(night,r,src,when);
    const rows=night.countyRows(src,when,r.state);
    if(!r.party||when!==t||t!==clock()||rows?.[0]?.mapPrimary||night.scheduledRows)return rows;
@@ -281,7 +312,7 @@ function gameFeed(get=read,redraw){
   const progress=state=>night.stateProgress?.(state,t);
   return {locals,hours,estimate,lookback,progress,outlook,localSnapshot,callAt,countAt,trace};
  }
- function deskFrame(night,t){
+ function deskFrame(night,t,external){
   priorYear=night.year||year();
   const races=[],byId=new Map();
   let hasNBC=false;
@@ -291,18 +322,27 @@ function gameFeed(get=read,redraw){
    if(src.calls?.nbc&&night.callsEnabled!==false)hasNBC=true;
    races.push(describe(r));house.attach(r,src,night);byId.set(r.id,src);
   }
+  // Calendar tabs swap out a game list. They don't replace the ballot.
+  // Keep the other offices and any same-state regular contest in this frame.
+  const specials=new Map();
+  for(const item of external)addSpecial(item,races,specials,byId);
   for(const type of ['usSenate','usHouse']){
-   for(const src of night.outsideOf?.(type)||[]){
-    if(!src?.cands?.length)continue;
-    const reported=src.cands.map(c=>n(c.currentVotes)),called=!!src.result?.called;
-    const r=normaliseRace(src,{reported,total:src.ballots,counted:src.result?.counted||0,done:(src.result?.counted||0)>=1},
-      {status:src.bound?'runoff':called?'called':sum(reported)>0?'early':'open',cand:called?src.result.index:-1});
-    if(!byId.has(r.id)){
-     const item=calendar.read(get,src.source||src,type,src.groupKey||'cands',src.party,src.cands,r.done,src);
-     const publicRows=item?.rows||[];
-     attachSpecial(r,publicRows);
-     races.push(describe(r));byId.set(r.id,{...src,publicRows});
-    }
+   for(const src of night.outsideOf?.(type,t)||[]){
+    if(!src?.cands?.length||src.source?.bmRecord||byId.has(src.id))continue;
+    const done=!!night.isComplete?.(t)||src.result?.counted>=1;
+    const clock=src.reported||src.bound?null:{
+     counted:night.stateProgress?.(src.stateId,t)?.fraction||0,
+     rows:night.scheduledRows?.(null,t,src.stateId)||[]};
+    const item=src.reported?{...src,total:sum(src.reported),counted:src.result?.counted||0,
+     done,called:!!src.result?.called,winner:src.result?.index,rows:src.publicRows||[]}:
+     calendar.read(get,src.source||src,type,src.groupKey||'cands',src.party,src.cands,done,src,clock);
+    if(!item)continue;
+    if(src.bound){
+     const r=normaliseRace(src,{reported:item.reported,total:item.ballots,counted:item.counted,done:item.done},
+      {status:'runoff',cand:-1});
+     attachSpecial(r,item.rows);specials.set(r.id,item.rows);
+     races.push(describe(r));byId.set(r.id,{...src,publicRows:item.rows});
+    }else addSpecial(item,races,specials,byId);
    }
   }
   logCalls(night,races,t);
@@ -317,6 +357,7 @@ function gameFeed(get=read,redraw){
   };
   const frame=makeFrame({year:night.year||year(),week:night.week,t,max:night.maxTime||max(),base:night.clockBase||0,hold:night.context?.senateHoldovers,mode:'desk',
    races,locals,history,districts,settings:{lineStudy,queryTime,...publicAt,...extras(night.year||year(),t,night.maxTime||max(),races),nbc:hasNBC,home:home(),vice:night.context?.vicePresidentSide,game:!!get('nationStats')}});
+  if(specials.size)frame.settings.captureLocals=()=>require('./review').packLocals(specials);
   frame.settings.hoursList=schedule(frame);
   writer.remember(night,t);
   try{past.remember(frame)}catch{}
@@ -343,12 +384,23 @@ function gameFeed(get=read,redraw){
   }
   return details?seats:hold;
  }
- function nativeFrame(t){
+ // The statewide office tabs borrow electNightG while they draw.
+ // Remember the real governor list for the lifetime of this screen.
+ let governors;
+ function rememberBallot(){
+  const table=get('electNightG');
+  if(table?.elections?.length&&!table.elections.some(r=>r?.pcLtGov))governors=table;
+ }
+ function nativeFrame(t,external,api){
   priorYear=year();
   const map=new Map(arr(get('allStElectData')).map(e=>[e.id,e]));
   const typeActive=get('electNightOpen');
   const knownTabs=typeof document!=='undefined'&&!!document.querySelector('#electNightDiv button[id^=electNightTab]');
   const my=home(),races=[],countyTable=new Map(),done=t>=max();
+  const specials=new Map(),applied=api?.state?.applied;
+  const week=calendar.heldWeek(get,api),offices=statewide(year(),week);
+  rememberBallot();
+  for(const item of external)addSpecial(item,races,specials);
   const tally=(c,sch,finished)=>{
    if(!c)return 0;
    if(finished)return n(c.votes);
@@ -360,32 +412,41 @@ function gameFeed(get=read,redraw){
    }
    return n(c.currentVotes);
   };
-  for(const type of major){
-   const table=get('electNight'+tables[type]);
-   const valid=arr(table?.elections);
+  for(const type of [...major,...offices.keys()]){
+   const extraOffice=offices.get(type);
+   const swapped=applied?.office===type;
+   const table=swapped?applied.previousList:type==='governor'?governors:!extraOffice?get('electNight'+tables[type]):null;
+   const valid=extraOffice?extraOffice.map(item=>item.race):arr(table?.elections);
    const tab={president:2,usSenate:3,usHouse:4,governor:5,stateSenate:6,stateHouse:7,mayor:8,cityCouncil:9,schoolBoard:10}[type];
-   const liveTab=typeof document!=='undefined'&&!!document.querySelector('#electNightDiv #electNightTab'+tab);
+   const liveTab=!!extraOffice||typeof document!=='undefined'&&!!document.querySelector('#electNightDiv #electNightTab'+tab);
+   // On an odd-year night the game still holds last November's Senate
+   // and House lists. Only a regular tab can put those offices in play.
+   if(knownTabs&&!liveTab&&(typeActive!==type||applied||external.length))continue;
    const isLocal=['mayor','cityCouncil','schoolBoard'].includes(type);
    valid.forEach((e,k)=>{
-    if(!e)return;
-    const s=e.state||my;
+    if(!e||e.bmRecord)return;
+    const entry=extraOffice?.[k];
+    const s=e.state||entry?.state||my;
     const scl=isLocal?get('cityElectData'):type.startsWith('state')?get('stateElectData'):map.get(s);
     if(!names[s])return;
     for(const key of Array.isArray(e.cands)?['cands']:['dem','rep','allCands']){
      const group=key==='cands'?e:e[key];
      const cands=arr(group?.cands).filter(c=>c&&c.name);
      if(!cands.length)continue;
-     const primary=key!=='cands';
+     const primary=entry?!!entry.party:key!=='cands';
      const county=arr(e.counties);
      const active=cands.some(c=>c.updates?.length>=2)||county[0]?.cands?.some(c=>c.updates?.length>=2);
-     if(knownTabs&&!liveTab&&typeActive!==type)return;
      if(!active && !(liveTab||typeActive===type))continue;
      if(!scl&&!liveTab&&typeActive!==type)continue;
-     const party=primary?({dem:'D',rep:'R'})[key]||'N':null;
+     const party=entry?entry.party:primary?({dem:'D',rep:'R'})[key]||'N':null;
      const extra=type==='usHouse'||type.startsWith('state')||isLocal;
      const id=type+':'+s+':'+k+':'+key;
-     const src={id,stateId:s,type,cands:cands.map(c=>!c.party&&party?{...c,party}:c),stage:primary?'primary':'general',party,start:scl?.start||0,
+     const src={id,stateId:s,type,cands:cands.map(c=>!c.party&&party?{...c,party}:c),stage:entry?.stage||(primary?'primary':'general'),party,start:scl?.start||0,
        district:e.district??(extra&&valid.length>1?k+1:null),countySources:county.length>0};
+     if(!primary&&['usSenate','usHouse'].includes(type)&&(!active||e.bmPrepared)){
+      const item=calendar.read(get,e,type,key,party,cands,done,src,calendar.nativeClock(scl,t,max()));
+      if(item){addSpecial(item,races,specials);continue}
+     }
      const total=sum(cands,c=>c.votes);
      let reported=cands.map(c=>tally(c,scl,done));
      let rows=null;
@@ -394,7 +455,7 @@ function gameFeed(get=read,redraw){
       rows=county.map(co=>{
        const items=arr(key==='cands'?co.cands:co[key]?.cands);
        const sorted=cands.map((c,i)=>items[i]?.name===c.name?items[i]:items.find(x=>x?.name===c.name));
-       const votes=sorted.map(c=>tally(c,schedules.get(co.name),done));
+       const votes=sorted.map(c=>tally(c,schedules.get(co.name)??(entry?scl:null),done));
        const weight=sum(sorted,c=>c?.votes);const counted=weight?sum(votes)/weight:0;
        return {name:co.name,votes,total:weight,counted,done:done||counted>=.999999};
       });
@@ -421,21 +482,24 @@ function gameFeed(get=read,redraw){
   }
   const visible=r=>{
    const entry=countyTable.get(r.id);if(!entry)return [];
+   if(specials.has(r.id))return entry.rows;
    return r.party?countyResults.primaryRows(entry.src,r.cs.map(c=>c.v),entry.rows,r.done,{review:t!==clock()}):entry.rows;
   };
-  return makeFrame({year:year(),week:n(get('weekNum')),t,max:max(),base:0,hold:remainingSenators(races),mode:'game',races,
-   locals:r=>visible(r).map(row=>locality(r,row)),history:hist.comparisons,districts,settings:{...extras(year(),t,max(),races),home:my,captureLocals:()=>require('./review').packLocals(new Map(races.filter(r=>countyTable.has(r.id)).map(r=>[r.id,visible(r)])))}});
+  for(const [id,rows] of specials)countyTable.set(id,{rows});
+  return makeFrame({year:year(),week,t,max:max(),base:0,hold:remainingSenators(races),mode:'game',races,
+   locals:r=>specials.has(r.id)?specials.get(r.id).map(row=>specialLocal(r,row)):visible(r).map(row=>locality(r,row)),history:hist.comparisons,districts,settings:{...extras(year(),t,max(),races),home:my,specialOnly:!!specials.size&&specials.size===races.length,captureLocals:()=>require('./review').packLocals(new Map(races.filter(r=>countyTable.has(r.id)).map(r=>[r.id,visible(r)])))}});
  }
  let failed=null;
  function snapshot(){
   const night=current(),t=clock();
+  const api=globalThis.specialElectionCalendar?.specialNight;
   const external=calendar.active(get);
-  if(external.length)return calendarFrame(external,t);
+  if(api?.state?.session&&external.length)return calendarFrame(external,t,api);
   let result;
   if(night?.races?.length){
-   try{result=deskFrame(night,t)}catch(error){if(failed!==night){console.warn('[Big Board] Using native results',error);failed=night}}
+   try{result=deskFrame(night,t,external)}catch(error){if(failed!==night){console.warn('[Big Board] Using native results',error);failed=night}}
   }
-  if(!result)result=nativeFrame(t);
+  if(!result)result=nativeFrame(t,external,api);
   return tracker.apply(result);
  }
  const character=(c,yr,archived)=>{
@@ -447,12 +511,12 @@ function gameFeed(get=read,redraw){
   }
   return null;
  };
- return {clock,current,warmMaps,home,year,snapshot,hist,catalogue,character,districts,playerParty:()=>String(get('player')?.[0]||'D').charAt(0),newSession:()=>{followNight=null;writer.clear();house.reset();tracker.clear();districts.forget();past.clear();study.clear();catalogue.clear()},reset:()=>{
+ return {clock,current,warmMaps,rememberBallot,home,year,snapshot,hist,catalogue,character,districts,playerParty:()=>String(get('player')?.[0]||'D').charAt(0),newSession:()=>{followNight=null;writer.clear();house.reset();tracker.clear();districts.forget();past.clear();study.clear();catalogue.clear()},reset:()=>{
   // Skip and Finish can both land before the next paint.
   if(followNight&&followNight===current()){
    writer.remember(followNight,clock());
    writer.flush();
   }
-  writer.clear();house.reset();tracker.clear();study.clear();hist.clear();catalogue.clear();districts.reset();track.reset();seen.clear();followNight=null;latestSeen=-1}};
+  governors=null;writer.clear();house.reset();tracker.clear();study.clear();hist.clear();catalogue.clear();districts.reset();track.reset();seen.clear();followNight=null;latestSeen=-1}};
 }
 module.exports={read,playback,gameFeed,traceReader};

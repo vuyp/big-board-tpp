@@ -38,7 +38,7 @@ function direct(frame,raw,active){
  if(d){
   const r=(frame.groups.get(d.type)||[]).filter(r=>r.state===d.state);
   if(!r.length)return [];
-  const atLarge=d.type==='usHouse'&&r.every(a=>a.district==null||Number(a.district)<=1||/^(?:atlarge|al)$/i.test(clean(a.district)));
+  const atLarge=d.type==='usHouse'&&r.every(a=>a.atLarge??(a.district==null||Number(a.district)<=1&&!a.extra||/^(?:atlarge|al)$/i.test(clean(a.district))));
   if(d.al&&!atLarge)return [];
   return r.filter(a=>+a.district===d.n||d.n===1&&atLarge);
  }

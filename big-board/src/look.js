@@ -54,7 +54,7 @@ function header26(v,a){
  const name=button('title-tap26 title-tap',s?'Select state • F':'Choose a race • F',()=>a.panel('find'));
  if(sub)name.append(flexText(sub,'office26'));
  const title=flexText(subject,'place26 headline-title26');
- if(r?.extra&&s&&!v.overview&&!v.county&&!primary&&!/runoff/i.test(r.stage)){
+ if(r?.extra&&s&&!v.overview&&!/runoff/i.test(r.stage)){
   title.firstElementChild.append(span('special-mark26','Special election'));
  }
  name.append(title);
@@ -76,10 +76,10 @@ function header26(v,a){
 
  }else if(!primary&&v.national?.threshold)head.append(countBox(v.national.threshold,'Needed','to win'));
  else if(!primary&&v.chamber?.full)head.append(countBox(v.chamber.majority,'Needed','for control'));
- else if(v.races.length)head.append(countBox(v.races.length,'Races','on ballot'));
+ else if(v.races.length)head.append(countBox(v.races.length,v.races.length===1?'Race':'Races','on ballot'));
  if(!head.children[2]&&v.ledger&&a.session.net?.[type]){
   if(v.chamber?.full)head.append(countBox(v.chamber.majority,'Needed','for control'));
-  else head.append(countBox(v.races.length,'Races','on ballot'));
+  else head.append(countBox(v.races.length,v.races.length===1?'Race':'Races','on ballot'));
  }
  const current=head.children[2];
  if(v.ledger&&current){
@@ -103,7 +103,8 @@ function subhead26(v,a){
  let place=county?shortCounty(q.name).replace(/^House District /,'District '):r?.district!=null?r.ref?.endsWith('-AL')?'At large':'District '+r.district:'Statewide';
  if(v.reading?.city)place='Detroit';
  if(county&&s==='CT')place=place.replace(' Planning Region',' Region').replace('Lower Connecticut River Valley','Lower CT River Valley');
- if(r?.type==='usHouse'&&r?.district&&!county&&v.stateRaces.length===1&&(!r.houseLocal||v.frame.districts?.seatCount?.(s)===1))place='At large';
+ if(r?.type==='usHouse'&&+r.district===1&&!county&&v.stateRaces.length===1&&
+    (r.atLarge??(v.frame.districts?.seatCount?.(s)===1||!r.extra&&!r.houseLocal)))place='At large';
  if(['mayor','cityCouncil','schoolBoard'].includes(v.type)&&!r.district&&!county)place=office(v.type);
  const abbr=county&&r.district!=null?s+'-'+(r.houseLocal&&v.frame.districts?.seatCount?.(s)===1?'AL':String(r.district).padStart(2,'0')):s;
  const b=button('title-geo26 geo-title',county?'Show '+(r.district?'district vote':'statewide vote'):'Find a place • F',county?a.unpick:()=>a.panel('find'),

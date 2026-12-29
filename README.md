@@ -10,7 +10,7 @@ You can watch a Senate race on one screen while you work through a House distric
 
 ## Install or update
 
-Tested with **TPP v0.407**. You need [**Executive b0.1.2 for v0.40x**](https://github.com/Xoraurea/tpp-executive/releases/tag/b0.1.2-v0.31x-v0.40x) or a newer compatible build. If the main menu already says **Running Executive**, check the version there. [Executive setup instructions](https://github.com/Xoraurea/tpp-executive#setting-up-executive)
+Tested with **TPP v0.409**. You need [**Executive b0.1.2 for v0.40x**](https://github.com/Xoraurea/tpp-executive/releases/tag/b0.1.2-v0.31x-v0.40x) or a newer compatible build. If the main menu already says **Running Executive**, check the version there. [Executive setup instructions](https://github.com/Xoraurea/tpp-executive#setting-up-executive)
 
 1. Close the game, unzip [big-board.zip](https://github.com/vuyp/big-board-tpp/releases/latest/download/big-board.zip) and open the `big-board` folder.
 2. On **Windows**, double-click **Install Big Board.bat**. On **Linux**, open a terminal in that folder and run `sh install.sh`. On Steam Deck, use Desktop Mode.
@@ -57,9 +57,9 @@ Big Board can read the game’s own count with just Executive installed. If you�
 
 | Component | What you need |
 | --- | --- |
-| [The Political Process](https://store.steampowered.com/app/1184770/The_Political_Process/) | Tested on **v0.407**. On Linux use the Windows game through Steam Play (Proton). |
+| [The Political Process](https://store.steampowered.com/app/1184770/The_Political_Process/) | Tested on **v0.409**. On Linux use the Windows game through Steam Play (Proton). |
 | [Executive](https://github.com/Xoraurea/tpp-executive/releases/tag/b0.1.2-v0.31x-v0.40x) | **Required.** Use **b0.1.2** for TPP v0.40x or a newer compatible build. Older Executive packages with the same version number can contain a pre-v0.4 game page. |
-| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional.** Turn on Realistic reporting for timed batches and live House county results. The House archive needs **v1.5.0 or newer**. We recommend **v1.5.1** for faster counts. |
+| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional.** Use **v1.5.2 or newer** with Realistic reporting on for Senate specials on county clocks and live House county results. The House archive needs **v1.5.0 or newer**. |
 | [Better Election Maps, NBC News Edition](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.5.0) | **For live district outlines**, pair Decision Desk with Juanma’s map data. Tested with **v0.5.0** in `modFiles/better-maps`. Keep Congressional district maps enabled in Decision Desk. |
 | Ontari’s Baconator + AdvOp | Optional. The board works alongside Baconator v1.2.0. The [Decision Desk compatibility notes](https://github.com/vuyp/decision-desk-tpp#compatibility) cover the overlapping features. |
 
@@ -95,7 +95,9 @@ With Decision Desk v1.5 or newer, Big Board saves the final county estimates whe
 
 ## Primaries and specials
 
-On a primary night the board checks each candidate’s public total before accepting a county breakdown from Better Election Maps. For a special, open the election in Baconator’s Special Elections first, then press **B**. The county card follows the selected contest. **Est. vote** marks local estimates.
+On primary nights, Big Board checks each candidate’s reported total before using the county breakdown from Better Election Maps.
+
+Press **B** on election night. Regular races and specials share the board. If two Senate seats are up in one state, click the state and choose the race marked **Special**. If an office has both a general election and a primary, use **Gen**, **Dem** or **GOP** to switch ballots.
 
 ## Try the 2026 replay
 

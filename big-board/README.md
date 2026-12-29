@@ -1,4 +1,4 @@
-# Big Board v1.1.1 for The Political Process
+# Big Board v1.1.2 for The Political Process
 
 **Press B on election night** to move between the count and Big Board. To try it without loading a save, select **Studio guide** on the main menu or press **Shift+B**, then **Shift+G**. Everything runs locally.
 
@@ -6,9 +6,9 @@
 
 | Component | What you need |
 | --- | --- |
-| [The Political Process](https://store.steampowered.com/app/1184770/The_Political_Process/) | Tested on **v0.407**. On Linux use the Windows game through Steam Play (Proton). |
+| [The Political Process](https://store.steampowered.com/app/1184770/The_Political_Process/) | Tested on **v0.409**. On Linux use the Windows game through Steam Play (Proton). |
 | [Executive](https://github.com/Xoraurea/tpp-executive/releases/tag/b0.1.2-v0.31x-v0.40x) | **Required.** Use **b0.1.2** for TPP v0.40x or a newer compatible build. Older Executive packages with the same version number can contain a pre-v0.4 game page. |
-| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional.** Turn on Realistic reporting for timed batches and live House county results. The House archive needs **v1.5.0 or newer**. We recommend **v1.5.1** for faster counts. |
+| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional.** Use **v1.5.2 or newer** with Realistic reporting on for Senate specials on county clocks and live House county results. The House archive needs **v1.5.0 or newer**. |
 | [Better Election Maps, NBC News Edition](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.5.0) | **For live district outlines**, pair Decision Desk with Juanma’s map data. Tested with **v0.5.0** in `modFiles/better-maps`. Keep Congressional district maps enabled in Decision Desk. |
 | Ontari’s Baconator + AdvOp | Optional. The board works alongside Baconator v1.2.0. The [Decision Desk compatibility notes](https://github.com/vuyp/decision-desk-tpp#compatibility) cover the overlapping features. |
 
@@ -83,7 +83,7 @@ With Decision Desk v1.5 or newer, Big Board saves the final county estimates whe
 
 Where Better Election Maps supplies primary county figures, Big Board checks the candidates, totals and reporting time before using them. Decision Desk still controls the pace of the regular election.
 
-For a Baconator special, first open its election-night tab, then press **B**. Choose a county as usual. The calendar supplies the reported count. If the race only has a district total, the board can estimate its county portions from the saved House plan.
+Press **B** on election night. Regular races and specials share the board. If two Senate seats are up in one state, click the state and choose the race marked **Special**. If an office has both a general election and a primary, use **Gen**, **Dem** or **GOP** to switch ballots. **Est. vote** marks a county estimate based on the votes reported so far.
 
 ## Follow one place across districts
 

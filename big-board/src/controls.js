@@ -39,7 +39,7 @@ function railView(v,a){
  }else{
   const main=grid(btn('Change office',''+office(type),()=>a.panel('races'),true,'main-key'));
   if(state)main.append(btn('United States • Home',div('game-link',icon('left',14,3),'USA'),a.national,false,'usa-key'));
-  if(v.parties.length>1)for(const p of v.parties)main.append(btn('Show '+p+' primary',({D:'Dem',R:'GOP',N:'All'})[p]||p,()=>a.setParty(p),v.party===p,p+'-key'));
+  if(v.parties.length>1)for(const p of v.parties)main.append(btn(p?'Show '+p+' primary':'Show general elections',p?({D:'Dem',R:'GOP',N:'All'})[p]:'Gen',()=>a.setParty(p),v.party===p,p?p+'-key':'general-key'));
   out.append(main);
   const history=grid(btn('Current count',String(f.year),()=>{if(v.historyCount)a.goToYear(-1);else if(f.mode==='archive')a.panel('years');else a.panel('clock')},true,'current-year'));
   if(state){
