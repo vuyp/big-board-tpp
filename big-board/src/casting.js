@@ -56,7 +56,8 @@ function hash(s){
  h=Math.imul(h^h>>>15,0x735a2d97);
  return (h^h>>>15)>>>0;
 }
-const key=c=>String(c.person?.[111]??c.id??'')+'|'+clean(c.name);
+const offices=require('./office-portraits');
+const key=c=>String(c.person?.[111]??c.id??'')+'|'+clean(c.name)+'|'+offices.key(c);
 function distance(d,r){
  const diff=Math.abs(d.age-r.age);
  const hair=r.hair===d.hair||!d.hair?0:

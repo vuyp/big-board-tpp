@@ -591,7 +591,7 @@ function timePanel(body,v,a){
   }
   body.append(choices);
   if(!a.review?.active()&&p.canFinish?.()&&f.t>=f.max)body.append(row('Finish election night','Return to the campaign',null,()=>a.panel('finish')));
-  if(!a.review?.active()&&p.canSkip()&&f.t<f.max)body.append(row('Skip to end','Use the game’s final count',null,()=>a.panel('skip')));
+  if(!a.review?.active()&&p.canSkip()&&f.t<f.max)body.append(row('Skip to end','Show final results',null,()=>a.panel('skip')));
  }
  if(p&&a.review?.enabled()&&a.review.end()){
   const snaps=a.review,marks=snaps.marks(),grid=div('step-grid26 past-clock26');
@@ -706,7 +706,7 @@ function help(body,v,a){
   setting('motion','Map transitions and rotation'),setting('tips','Hover details'),setting('cities','City labels'),setting('labels','Geographic labels','L'));
  if(!a.standalone){
   if(a.maps?.show)body.append(row('Election coverage',null,tag('Edit'),a.maps.show));
-  if(a.maps?.settings.opening!=='maps')body.append(setting('auto','Open on election night'));
+  else body.append(setting('auto','Open on election night'));
   body.append(setting('startButton','Main menu button','Shift+B'),
    setting('simButton','Election Simulator buttons','Big Board and Calc + watch'));
   if(sim?.preset)body.append(setting('presetPhotos','2024 candidate photos','Shift+P'));
@@ -840,7 +840,7 @@ function panels(key,arg,v,a){
   case 'layers':layers(body,v,a);break;
   case 'credits':{
    const source=a.credits?.()||'See SOURCES.md, PORTRAITS.txt and the accompanying licenses in the Big Board directory.';
-   body.append(div('sources-view26','Big Board v1.1.3 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
+   body.append(div('sources-view26','Big Board v1.1.4 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
   }
   case 'years':
    if(v.frame.settings.campaignArchive){campaignYears(body,v,a);break}
@@ -859,8 +859,8 @@ function panels(key,arg,v,a){
    break;
   case 'calls':callPanel(body,v,a,arg);break;
   case 'watch':watchPanel(body,v,a);break;
-  case 'finish':body.append(note('Return to your campaign with the game’s results. This closes election night and clears any temporary scenarios or markings.'),div('chips',chip('Keep viewing',a.closePanel),chip('Finish election night',a.finish,true)));break;
-  case 'skip':body.append(note('This advances the game to the end of election night. You won’t be able to rewind the live count.'),div('chips',chip('Keep watching',a.closePanel),chip('Skip to end',a.skip,true)));break;
+  case 'finish':body.append(note('Return to your campaign? Temporary scenarios and drawings will be cleared.'),div('chips',chip('Keep viewing',a.closePanel),chip('Finish election night',a.finish,true)));break;
+  case 'skip':body.append(note('Skip straight to the final results? You can’t undo this.'),div('chips',chip('Keep watching',a.closePanel),chip('Skip to end',a.skip,true)));break;
   default:return null;
  }
  const close=button('panel-close','Close • Esc',a.closePanel,icon('close',25,2.8));

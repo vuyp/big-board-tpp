@@ -3,6 +3,7 @@ const {el,div,span,colors,svg}=require('./ui');
 const {read}=require('./feed');
 const {clean}=require('./names');
 const {casting}=require('./casting');
+const offices=require('./office-portraits');
 const path=require('path'),fs=require('fs');
 // Optional local photos provided by the player. Only regular files in this
 // one folder are eligible. Character names are lookup keys, never paths.
@@ -158,7 +159,7 @@ function portraits(feed){
   return art;
  }
  function prepare(c,year,archived){
-  const key=[year,c.id,c.name,c.party,archived,c.role==='primary'].join('|');
+  const key=[year,c.id,c.name,c.party,archived,c.role==='primary',offices.key(c)].join('|');
   if(cache.has(key))return cache.get(key);
   const draw=read('drawCandidate'),can=el('canvas','portrait-art');
   can.width=400;can.height=550;

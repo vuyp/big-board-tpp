@@ -5,6 +5,7 @@
  * A projected winner is distinct from the candidate leading the count.
  */
 const {names,ids,countyKey,clean,lastName,office}=require('./names');
+const portraits=require('./office-portraits');
 const party = p => /^D/i.test(p)?'D':/^R/i.test(p)?'R':'I';
 const n = x=>Number.isFinite(+x)?+x:0;
 const int = x => Math.max(0,Math.round(n(x)));
@@ -65,6 +66,7 @@ function normaliseRace(src,board,flag,scope={}){
   winner=-1;
  }
  const state=String(src.stateId||'').toUpperCase();
+ if(state&&src.type&&!major.includes(src.type))cs.forEach((c,i)=>portraits.identify(c,src.type,state,raw[i].characterArray));
  const isPres=src.type==='president' && !src.party;
  const weight=isPres ? (sum(raw,c=>int(c.electoralVotes))||int(scope.ev)) : 1;
  const r=summarise({id:String(src.id),type:src.type,label:src.label||office(src.type),state,district:src.district??null,stage:src.stage||'general',party:src.party||null,

@@ -1,5 +1,6 @@
 'use strict';
-const {names,ids,office,clean}=require('./names');
+const {names,ids,office}=require('./names');
+const portraits=require('./office-portraits');
 const {fromDesk,makeFrame,normaliseRace,locality,major,tables,sum,n,limit,int}=require('./results');
 const {pollHours,schedule}=require('./closing');
 const {deskReadings}=require('./lean');
@@ -123,7 +124,11 @@ function gameFeed(get=read,redraw){
  const track=traceReader(),past=require('./pastpace').priorPace();
  const dd=()=>globalThis.DecisionDesk||globalThis.Executive?.mods?.registry?.['decision-desk']?.exports;
  const calendar=require('./special-results');
- const clock=()=>n(get('electNightTime'));
+ const maps=require('./maps-special');
+ const clock=()=>{
+  const api=maps.active();
+  return api?maps.clock(api,get):n(get('electNightTime'));
+ };
  const max=()=>n(get('electNightMaxTime'))||1200;
  const year=()=>n(get('currentYear'));
  const home=()=>get('player')?.[127]||get('stateStats')?.id;
@@ -233,14 +238,14 @@ function gameFeed(get=read,redraw){
   if(byId)byId.set(r.id,{...item,publicRows:item.rows});
   races.push(describe(r));
  }
- function calendarFrame(items,t,api){
-  priorYear=year();
+ function calendarFrame(items,t,api,session){
+  priorYear=session?.year||year();
   const table=new Map(),races=[];
   for(const item of items)addSpecial(item,races,table);
   if(!races.length)return null;
   if(!districts.started())districts.start(races.filter(r=>r.type==='usHouse'));
   const locals=r=>(table.get(r.id)||[]).map(x=>specialLocal(r,x));
-  return makeFrame({year:year(),week:calendar.heldWeek(get,api),t,max:max(),base:0,mode:'game',races,districts,locals,
+  return makeFrame({year:priorYear,week:session?.week??calendar.heldWeek(get,api),t,max:session?.max||max(),base:0,mode:'game',races,districts,locals,
     history:hist.comparisons,settings:{home:home(),game:true,specialOnly:true,captureLocals:()=>require('./review').packLocals(table)}});
  }
  function fromTime(night,byId,t){
@@ -499,6 +504,11 @@ function gameFeed(get=read,redraw){
  }
  let failed=null;
  function snapshot(){
+  const special=maps.active();
+  if(special){
+   const visible=maps.results(special,get);
+   return calendarFrame(visible.items,visible.t,null,visible);
+  }
   const night=current(),t=clock();
   const api=globalThis.specialElectionCalendar?.specialNight;
   const external=calendar.active(get);
@@ -512,12 +522,8 @@ function gameFeed(get=read,redraw){
  }
  const character=(c,yr,archived)=>{
   if(c.role&&Array.isArray(c.person))return c.person;
-  if(archived){const a=hist.charFor(c,yr);if(a)return a}
-  if(c.id!=null){
-   const match=get('findCandByID')?.([c.id])?.[0];
-   if(match && clean([match[4],match[5]].join(' '))===clean(c.name))return match;
-  }
-  return null;
+  if(archived&&!portraits.key(c)){const a=hist.charFor(c,yr);if(a)return a}
+  return portraits.lookup(c,yr,get('findCandByID'));
  };
  return {clock,current,warmMaps,rememberBallot,home,year,snapshot,hist,catalogue,character,districts,playerParty:()=>String(get('player')?.[0]||'D').charAt(0),newSession:()=>{followNight=null;writer.clear();house.reset();tracker.clear();districts.forget();past.clear();study.clear();catalogue.clear()},reset:()=>{
   // Skip and Finish can both land before the next paint.

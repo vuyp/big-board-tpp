@@ -28,6 +28,10 @@ python tools/offline.py
 
 Run this after the regular build. It adds `big-board-offline.zip` to `dist/` and to the checksum file. The two HTML files need to stay together. The preview images show the mod itself, including examples from a fictional campaign. See [sources](big-board/SOURCES.md) before changing data or imagery.
 
+## Better Maps compatibility
+
+Keep **Better Maps (NBC) v0.5.0 with Baconator** working in every release. Test a regular count, a special and a combined ballot on this setup before checking newer versions. The v0.6.0 integration must leave v0.5.0's code, election rules and saved preferences alone. Keep the shared coverage settings in sync across Big Board and Decision Desk.
+
 ## Publishing a release
 
 Use the version string in `manifest.json` for the tag. Attach the ZIPs and checksum file from `dist/`. Keep the filenames stable so the links on the project page continue to work. The full and Lite downloads must contain the same mod files.

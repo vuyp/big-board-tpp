@@ -7,6 +7,7 @@
  * independent of saves.
  */
 const mapsBridge=require('./src/maps-bridge');
+const mapsSpecial=require('./src/maps-special');
 mapsBridge.prepare();
 const fs=require('fs');
 const path=require('path');
@@ -47,6 +48,7 @@ let ready=false;
 ui.init=function init(){
  if(ready)return;ready=true;
  mapsBridge.install();
+ if(mapsBridge.current())Object.assign(mapsBridge.current(),{fonts,flag:require('./src/look').flag});
  const hooks=Executive.functions;
  const available=new Set(Executive.symbols.functions);
  let drawBatch=null;
@@ -76,7 +78,8 @@ ui.init=function init(){
  // occupies the top layer. These screens can open after electionNightMenu.
  const inBooth=()=>!!document.getElementById('bm-voting-booth')||
   !!document.querySelector('.bm-special-election-modal-backdrop,.bm-runoff-confirm-backdrop,.bm-native-coverage-prompt')?.offsetWidth||
-  !!globalThis.bmSpecialElectionNight?.api?.isOpen?.()||!!globalThis.bmPrimaryRunoffNight?.api?.isOpen?.();
+  !!globalThis.bmPrimaryRunoffNight?.api?.isOpen?.();
+ const specials=require('./src/special-watch').watch(read,()=>!!(alive()||bb||starting||inBooth()));
  const simulator=require('./src/sim-entry').install({read,fonts,feedback,close,buttons:()=>settings.simButton,isOpen:()=>!!simFaces,
   enabled:()=>!alive()&&!inBooth()&&!starting&&!bb,open:(s,options)=>open(null,false,false,{s,...options})});
  function feedback(text){
@@ -177,7 +180,7 @@ ui.init=function init(){
  }
  function tick(force=false){
   if(!alive()){if(host)clear();return}
-  if(planOpen&&!bb)feed.warmMaps();
+  if(planOpen&&!bb&&!mapsSpecial.active())feed.warmMaps();
   if(inBooth()){
    if(content&&!archives)content.hidden=true;
    return;
@@ -192,7 +195,7 @@ ui.init=function init(){
    const next=feed.clock(),current=feed.current();
    if(!force&&nightObj===current&&next===snapshotTime)return;
    const view=latest();
-   if(!view.races.length)return;
+   if(!view?.races?.length)return;
    snapshotTime=view.t;nightObj=current;
    bb.refresh(view);
   }catch(e){fail(e)}
@@ -212,19 +215,24 @@ ui.init=function init(){
  }
  function positionLaunch(){
   if(!launch?.isConnected||launch.hidden)return;
-  const near=["bm-msnbc-election-btn","bm-rcv-results-button","pcNbcElectionNightB"].map(id=>document.getElementById(id)).filter(x=>x?.offsetWidth).map(x=>x.getBoundingClientRect());
-  const edge=Math.max(1,...near.filter(r=>r.left<innerWidth*.45 && r.bottom>innerHeight-100).map(r=>r.right));
+  const near=["bm-msnbc-election-btn","bm-rcv-results-button","pcNbcElectionNightB"].map(id=>document.getElementById(id))
+   .concat([...document.querySelectorAll('.bm-senate-switch')]).filter(x=>x?.offsetWidth).map(x=>x.getBoundingClientRect());
+  const edge=Math.max(1,...near.filter(r=>r.right<innerWidth*.55&&r.bottom>innerHeight-100).map(r=>r.right));
   const left=8+Math.round(edge);
   if(launch.style.left!==left+"px")launch.style.left=left+"px";
  }
  function attach(){
-  const list=document.querySelectorAll('#electNightDiv');
+  const special=mapsSpecial.active();
+  const list=document.querySelectorAll(special?'.bm-special-election-night':'#electNightDiv');
   const owner=list[list.length-1];
   if(!owner){if(host)clear();return}
   if(owner===host){queue(true);return}
-  clear();
-  host=owner;player=playback(owner);polling=0;planOpen=settings.auto&&!mapsBridge.prefers('opening');
-  feed.rememberBallot();
+  specials.cancel();clear();
+  host=owner;player=special?mapsSpecial.playback(owner,special):playback(owner);polling=0;
+  const separate=!!special||!!globalThis.specialElectionCalendar?.specialNight?.state?.session;
+  const key=separate?'specialOpening':'opening';
+  planOpen=mapsBridge.current()?.settings?.[key]?!mapsBridge.prefers(key):settings.auto;
+  if(!special)feed.rememberBallot();
   fonts().catch(err=>console.warn(LOAD_TAG,err));
   launch=launchButton(host);positionLaunch();
   triggerTimer=setTimeout(()=>tick(true),125);
@@ -247,11 +255,13 @@ ui.init=function init(){
  const observer=new MutationObserver(()=>{
   front.attach();simulator.attach();
   if(host&&!host.isConnected)clear();
-  if(!host&&document.getElementById('electNightDiv'))attach();
+  if(mapsSpecial.active()){
+   if(!host?.classList.contains('bm-special-election-night'))attach();
+  }else if(!host&&document.getElementById('electNightDiv'))attach();
  });
  observer.observe(document.body,{childList:true});
  window.addEventListener('keydown',e=>{
-  if(document.getElementById('tpp-election-coverage')||e.repeat||e.metaKey||e.ctrlKey||e.key?.toLowerCase()!=='b'||inBooth()||bb||starting)return;
+  if(document.getElementById('tpp-election-coverage')||document.querySelector('.bb-special-prompt')||e.repeat||e.metaKey||e.ctrlKey||e.key?.toLowerCase()!=='b'||inBooth()||bb||starting)return;
   if(e.target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName))return;
   if(!alive()&&!e.altKey&&!e.shiftKey&&simulator.show()){e.preventDefault();e.stopImmediatePropagation()}
   else if(!alive()&&(e.altKey||(e.shiftKey&&!Executive.game.loaded))){e.preventDefault();e.stopImmediatePropagation();open(2026,true)}
@@ -261,10 +271,11 @@ ui.init=function init(){
  const after=(name,task)=>{if(available.has(name))hooks.registerPostHook(name,()=>{try{task()}catch(e){console.warn(LOAD_TAG,name,e)}})};
  for(const name of ['eSimResultsMenu','eSimCalcResults','addElectSimMenu'])after(name,simulator.request);
  after('electionNightMenu',attach);
+ after('runNextTurn',specials.offer);
  after('electNightUpdateData',()=>queue());
  for(const name of ['electionPage','fedElectPage','stateElectPage','cityElectPage','archiveElectPage','customElectPage','favoriteElectPage','indPollsPage'])after(name,()=>setTimeout(addTab,0));
- Executive.game.onGameLoad.registerListener(()=>{feed.newSession();clear()});
- after('addIntroMenu',()=>{feed.newSession();if(bb||host)clear()});
+ Executive.game.onGameLoad.registerListener(()=>{specials.reset();feed.newSession();clear()});
+ after('addIntroMenu',()=>{specials.reset();feed.newSession();if(bb||host)clear()});
  setTimeout(()=>{const ctrl=globalThis.DecisionDesk?.controller;
  if(ctrl?.on){
   ctrl.on('open',()=>{if(alive())queue(true)});
@@ -275,6 +286,6 @@ ui.init=function init(){
  ui.open=()=>open();ui.close=close;ui.replay=replay;
  ui.reference=()=>{if(!alive())return open(2026,true)};
  ui.isOpen=()=>!!bb;
- console.log(LOAD_TAG,'v1.1.3 ready');
+ console.log(LOAD_TAG,'v1.1.4 ready');
 };
 module.exports=ui;

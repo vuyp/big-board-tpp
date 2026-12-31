@@ -1,4 +1,4 @@
-# Big Board v1.1.3 for The Political Process
+# Big Board v1.1.4 for The Political Process
 
 **Press B on election night** to move between the count and Big Board. To try it without loading a save, select **Studio guide** on the main menu or press **Shift+B**, then **Shift+G**. Everything runs locally.
 
@@ -8,19 +8,20 @@
 | --- | --- |
 | [The Political Process](https://store.steampowered.com/app/1184770/The_Political_Process/) | Tested on **v0.409**. On Linux use the Windows game through Steam Play (Proton). |
 | [Executive](https://github.com/Xoraurea/tpp-executive/releases/tag/b0.1.2-v0.31x-v0.40x) | **Required.** Use **b0.1.2** for TPP v0.40x or a newer compatible build. Older Executive packages with the same version number can contain a pre-v0.4 game page. |
-| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional.** Use **v1.5.3 or newer** with Realistic reporting on for Senate specials on county clocks and live House county results. The House archive needs **v1.5.0 or newer**. |
-| [Better Election Maps, NBC News Edition](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.6.0) | **For live district outlines**, pair Decision Desk with Juanma’s map data. Tested with **v0.6.0** and **v0.5.0** in `modFiles/better-maps`. Keep Congressional district maps enabled in Decision Desk. |
+| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional.** Use **v1.5.4 or newer** with **Realistic reporting** enabled for live House county results and county reporting times in Senate specials. The House archive needs **v1.5.0 or newer**. |
+| [Better Maps (NBC) v0.5.0](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.5.0) | Recommended with Baconator. For live House district boundaries, put the map data in `modFiles/better-maps` and enable **Congressional district maps** in Decision Desk. |
 | Ontari’s Baconator + AdvOp | Optional. The board works alongside Baconator v1.2.0. The [Decision Desk compatibility notes](https://github.com/vuyp/decision-desk-tpp#compatibility) cover the overlapping features. |
 
-### Better Maps 0.6.0
+### Election coverage
 
-Open **Options → Election coverage → Edit**. Choose which mod handles each feature, save, then restart TPP. The same choices are available in **Decision Desk → Settings** and **Big Board → Help** when those mods are installed.
+I recommend **Baconator + [Better Maps (NBC) v0.5.0](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.5.0)**. Use Baconator for statewide offices and special elections. I'll keep supporting v0.5.0 as the baseline for both mods.
 
-By default, Big Board opens on election night, Decision Desk counts and calls races, and the House tab uses the campaign’s districts. You can use Better Maps for any of those separately. **B** still opens Big Board if you switch the opening screen.
+[Better Maps v0.6.0](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.6.0) lets you do more in statewide offices, but some features overlap with Baconator. The two mods keep separate officeholders. If you're continuing a campaign, stick with the mod you used to start it.
 
-If you use Baconator, its statewide offices, primary calendar and special coverage take priority. Choosing Better Maps for statewide offices or primaries replaces the corresponding Baconator module for that session. Better Maps has its own officeholders and uses standard primary dates. Pick the setup you want before loading a campaign. Switching providers doesn’t transfer candidates or results.
+Open **Options → Election coverage → Edit**. You can also get there from **Big Board → Help** or **Decision Desk → Settings**.
 
-The menu only lists features you have installed. The compatibility fix runs in memory. You don’t need to edit Better Maps or Baconator.
+- **Open with** chooses the first screen for regular nights and standalone specials separately. Press **B** to switch views during the count. If a special falls on a regular election night, it shares that night's board.
+- **Rules and results** appears with v0.6.0. By default, Decision Desk handles reporting, projections and House districts. Baconator handles statewide offices, primaries, runoffs and specials. You can switch any of these to Better Maps. Restart TPP after changing them.
 
 ## Install or update
 
@@ -44,7 +45,7 @@ With the game closed, move `big-board` outside `modFiles`. To go back to an olde
 ## Watch an election
 
 1. Start the game normally with Executive enabled. Choose to watch election night. Finish voting first if you are offered a ballot.
-2. Big Board opens when a supported count begins. Press **H** for preferences, including **Open on election night**. The Big Board button and **B** work with automatic opening off.
+2. Big Board opens by default. Press **B** to switch views and **H** to change your preferences.
 3. Pick a state, then a county or district. Click a county inside the selected House district to open its local vote. Click the same county again to return to the district or statewide count. Drag the map to pan, scroll or pinch to zoom. **0** fits the map.
 4. Use **Space** to pause. Press **T** or move to the bottom edge for the game clock. The game can continue while you draw, open a panel or try a hypothetical election.
 5. Press **B** to return to the standard view. **Skip to end** and **Finish** ask before using the game's own controls.
@@ -93,7 +94,7 @@ With Decision Desk v1.5 or newer, Big Board saves the final county estimates whe
 
 Where Better Election Maps supplies primary county figures, Big Board checks the candidates, totals and reporting time before using them. Decision Desk still controls the pace of the regular election.
 
-Press **B** on election night. Regular races and specials share the board. If two Senate seats are up in one state, click the state and choose the race marked **Special**. If an office has both a general election and a primary, use **Gen**, **Dem** or **GOP** to switch ballots. **Est. vote** marks a county estimate based on the votes reported so far.
+To watch a standalone special, choose **Yes** or **Watch Coverage** when prompted. With Baconator you can also go to **Office → Continue** on the election notice. If two Senate seats are up in one state, click the state and choose the race marked **Special**. If an office has both a general election and a primary, use **Gen**, **Dem** or **GOP** to switch ballots. **Est. vote** marks a county estimate based on the votes reported so far.
 
 ## Follow one place across districts
 
@@ -192,7 +193,7 @@ After a presidential count ends, choose **G → Exit polls** when the game suppl
 
 ## Choose portraits
 
-Campaigns use the game's characters by default. **Shift+P** switches to an optional pool of 287 fictional AI portraits. A character keeps the same assigned face as returns change. Different races can reuse a face. Your own pictures take priority. See [the custom portrait instructions](portraits/custom/README.txt).
+Campaigns use the game's characters by default, including statewide candidates from Baconator or Better Maps. **Shift+P** switches to an optional pool of 287 fictional AI portraits. A character keeps the same assigned face as returns change. Different races can reuse a face. Your own pictures take priority. See [the custom portrait instructions](portraits/custom/README.txt).
 
 The built-in 2024 presidential simulator preset uses static photographs for recognized candidates. **Shift+P** returns to game portraits in that preset. The independent US results archive uses credited photographs with initials or party tiles for gaps. Only the bundled, credited reference photos appear in the portable package.
 
