@@ -6,6 +6,8 @@
  * Calculate + watch action in the standalone simulator. Preferences are
  * independent of saves.
  */
+const mapsBridge=require('./src/maps-bridge');
+mapsBridge.prepare();
 const fs=require('fs');
 const path=require('path');
 const {gameFeed,read,playback}=require('./src/feed');
@@ -44,6 +46,7 @@ const ui={};
 let ready=false;
 ui.init=function init(){
  if(ready)return;ready=true;
+ mapsBridge.install();
  const hooks=Executive.functions;
  const available=new Set(Executive.symbols.functions);
  let drawBatch=null;
@@ -69,7 +72,11 @@ ui.init=function init(){
  const alive=()=>host?.isConnected;
  const front=require('./src/front').startMenu({fonts,enabled:()=>settings.startButton&&!Executive.game.loaded,
   open:guide=>{if(!alive()&&!Executive.game.loaded)open(2026,true,guide)}});
- const inBooth=()=>!!document.getElementById('bm-voting-booth');
+ // Let the player vote or answer a coverage prompt before the board
+ // occupies the top layer. These screens can open after electionNightMenu.
+ const inBooth=()=>!!document.getElementById('bm-voting-booth')||
+  !!document.querySelector('.bm-special-election-modal-backdrop,.bm-runoff-confirm-backdrop,.bm-native-coverage-prompt')?.offsetWidth||
+  !!globalThis.bmSpecialElectionNight?.api?.isOpen?.()||!!globalThis.bmPrimaryRunoffNight?.api?.isOpen?.();
  const simulator=require('./src/sim-entry').install({read,fonts,feedback,close,buttons:()=>settings.simButton,isOpen:()=>!!simFaces,
   enabled:()=>!alive()&&!inBooth()&&!starting&&!bb,open:(s,options)=>open(null,false,false,{s,...options})});
  function feedback(text){
@@ -148,7 +155,7 @@ ui.init=function init(){
    if(lastFocus?.blur)lastFocus.blur();
    if(sim)simFaces=portraits(model);
    const build=model?.only?require('./src/sim-study').singleBoard:createBoard;
-   const instance=build({root,frame:view,settings,playerParty:sim?null:feed.playerParty(),play:archives?null:player,
+   const instance=build({root,frame:view,settings,maps:mapsBridge.current(),playerParty:sim?null:feed.playerParty(),play:archives?null:player,
      simPlayback:model?.timed?require('./src/sim-play').simPlayback(model):null,
      credits:()=>['SOURCES.md','data/Comparisons.txt','data/District-years.txt','data/US-Atlas-license.txt','data/NH-Apache-2.0.txt','PORTRAITS.txt','data/Presidential-portraits.txt',...fs.readdirSync(path.join(__dirname,'fonts')).filter(q=>q.endsWith('.txt')).map(q=>'fonts/'+q)].map(name=>fs.readFileSync(path.join(__dirname,name),'utf8')).join('\n\n')+(reference?localCredits():''),
      face:sim?simFaces.headshot:reference?(archiveFaces=localArchive(exhibit.referenceFaces((name,ext='jpg')=>'data:image/'+(ext==='png'?'png':'jpeg')+';base64,'+fs.readFileSync(path.join(__dirname,'portraits',name+'.'+ext)).toString('base64')))):heads.headshot,onExit:close,latest:sim?null:latest,archives:sim?null:getYear,save:p=>{const change=p.startButton!==settings.startButton,simChange=p.simButton!==settings.simButton;settings={...p};write(settings);if(change)front.sync();if(simChange)simulator.request()},
@@ -216,7 +223,7 @@ ui.init=function init(){
   if(!owner){if(host)clear();return}
   if(owner===host){queue(true);return}
   clear();
-  host=owner;player=playback(owner);polling=0;planOpen=settings.auto;
+  host=owner;player=playback(owner);polling=0;planOpen=settings.auto&&!mapsBridge.prefers('opening');
   feed.rememberBallot();
   fonts().catch(err=>console.warn(LOAD_TAG,err));
   launch=launchButton(host);positionLaunch();
@@ -244,7 +251,7 @@ ui.init=function init(){
  });
  observer.observe(document.body,{childList:true});
  window.addEventListener('keydown',e=>{
-  if(e.repeat||e.metaKey||e.ctrlKey||e.key?.toLowerCase()!=='b'||inBooth()||bb||starting)return;
+  if(document.getElementById('tpp-election-coverage')||e.repeat||e.metaKey||e.ctrlKey||e.key?.toLowerCase()!=='b'||inBooth()||bb||starting)return;
   if(e.target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName))return;
   if(!alive()&&!e.altKey&&!e.shiftKey&&simulator.show()){e.preventDefault();e.stopImmediatePropagation()}
   else if(!alive()&&(e.altKey||(e.shiftKey&&!Executive.game.loaded))){e.preventDefault();e.stopImmediatePropagation();open(2026,true)}
@@ -268,6 +275,6 @@ ui.init=function init(){
  ui.open=()=>open();ui.close=close;ui.replay=replay;
  ui.reference=()=>{if(!alive())return open(2026,true)};
  ui.isOpen=()=>!!bb;
- console.log(LOAD_TAG,'v1.1.2 ready');
+ console.log(LOAD_TAG,'v1.1.3 ready');
 };
 module.exports=ui;

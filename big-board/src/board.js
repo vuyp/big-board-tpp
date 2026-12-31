@@ -301,7 +301,7 @@ function createBoard(cfg){
  }
  const api={area:changeArea,toggleCutaways,holdCutaway,cutaway:()=>cuts.current(),watch,watchSide,firstBallot,viewSlots,openViews,slot,dropSlot,hideControls,
   monitor:id=>{studioView.select(id);render()},studioStop:key=>views.openStop(api,key),
-  credits:cfg.credits,frame:()=>f,replay,review,runoff:showRunoff,session:book,showDistricts,counties:toggleCounties,standalone:!!cfg.standalone,render,exit:onExit,back,national,showNational,unpick,choose,selectState,selectCounty,locateCity,increment,selectType,setParty,
+  maps:cfg.maps,credits:cfg.credits,frame:()=>f,replay,review,runoff:showRunoff,session:book,showDistricts,counties:toggleCounties,standalone:!!cfg.standalone,render,exit:onExit,back,national,showNational,unpick,choose,selectState,selectCounty,locateCity,increment,selectType,setParty,
   wallItem:()=>overlay.firstElementChild?.wallItem,repaintPanel:()=>paintOverlay(true),focusOnButton:()=>root.activeElement?.tagName==='BUTTON',writingOnPanel:()=>!!panelPen?.active(),
   score:(type,page='hour')=>{
    if(!officesOf(f).length){alert('No general election scoreboard for this ballot');return}
@@ -1249,7 +1249,7 @@ function createBoard(cfg){
   f=frame;render(true);
  }
  function keydown(e){
-  if(!active||e.altKey||e.metaKey)return;
+  if(!active||e.altKey||e.metaKey||document.getElementById('tpp-election-coverage'))return;
   const key=e.key.toLowerCase(),ctrl=e.ctrlKey;
   cuts.interaction();
   if(root.activeElement?.tagName==='SUMMARY'&&['enter',' '].includes(key))return;

@@ -48,3 +48,4 @@ console.log(manifest.version.string, '2026 archive, studio guide and replay pass
 require('./elections.cjs');
 require('./reporting.cjs');
 require('./specials.cjs');
+require('./maps.cjs');

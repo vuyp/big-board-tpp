@@ -1,4 +1,4 @@
-# Big Board v1.1.2 for The Political Process
+# Big Board v1.1.3 for The Political Process
 
 **Press B on election night** to move between the count and Big Board. To try it without loading a save, select **Studio guide** on the main menu or press **Shift+B**, then **Shift+G**. Everything runs locally.
 
@@ -8,9 +8,19 @@
 | --- | --- |
 | [The Political Process](https://store.steampowered.com/app/1184770/The_Political_Process/) | Tested on **v0.409**. On Linux use the Windows game through Steam Play (Proton). |
 | [Executive](https://github.com/Xoraurea/tpp-executive/releases/tag/b0.1.2-v0.31x-v0.40x) | **Required.** Use **b0.1.2** for TPP v0.40x or a newer compatible build. Older Executive packages with the same version number can contain a pre-v0.4 game page. |
-| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional.** Use **v1.5.2 or newer** with Realistic reporting on for Senate specials on county clocks and live House county results. The House archive needs **v1.5.0 or newer**. |
-| [Better Election Maps, NBC News Edition](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.5.0) | **For live district outlines**, pair Decision Desk with Juanma’s map data. Tested with **v0.5.0** in `modFiles/better-maps`. Keep Congressional district maps enabled in Decision Desk. |
+| [Decision Desk](https://github.com/vuyp/decision-desk-tpp) | **Optional.** Use **v1.5.3 or newer** with Realistic reporting on for Senate specials on county clocks and live House county results. The House archive needs **v1.5.0 or newer**. |
+| [Better Election Maps, NBC News Edition](https://github.com/juanma-games/my-tpp-mods/releases/tag/v0.6.0) | **For live district outlines**, pair Decision Desk with Juanma’s map data. Tested with **v0.6.0** and **v0.5.0** in `modFiles/better-maps`. Keep Congressional district maps enabled in Decision Desk. |
 | Ontari’s Baconator + AdvOp | Optional. The board works alongside Baconator v1.2.0. The [Decision Desk compatibility notes](https://github.com/vuyp/decision-desk-tpp#compatibility) cover the overlapping features. |
+
+### Better Maps 0.6.0
+
+Open **Options → Election coverage → Edit**. Choose which mod handles each feature, save, then restart TPP. The same choices are available in **Decision Desk → Settings** and **Big Board → Help** when those mods are installed.
+
+By default, Big Board opens on election night, Decision Desk counts and calls races, and the House tab uses the campaign’s districts. You can use Better Maps for any of those separately. **B** still opens Big Board if you switch the opening screen.
+
+If you use Baconator, its statewide offices, primary calendar and special coverage take priority. Choosing Better Maps for statewide offices or primaries replaces the corresponding Baconator module for that session. Better Maps has its own officeholders and uses standard primary dates. Pick the setup you want before loading a campaign. Switching providers doesn’t transfer candidates or results.
+
+The menu only lists features you have installed. The compatibility fix runs in memory. You don’t need to edit Better Maps or Baconator.
 
 ## Install or update
 

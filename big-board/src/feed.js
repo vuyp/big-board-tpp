@@ -399,6 +399,11 @@ function gameFeed(get=read,redraw){
   const my=home(),races=[],countyTable=new Map(),done=t>=max();
   const specials=new Map(),applied=api?.state?.applied;
   const week=calendar.heldWeek(get,api),offices=statewide(year(),week);
+  for(const entry of globalThis.Executive?.mods?.[Symbol.for('vuyp.tpp.maps')]?.offices?.(year(),week)||[]){
+   if(!offices.has(entry.type))offices.set(entry.type,[]);
+   const list=offices.get(entry.type);
+   if(!list.some(q=>q.state===entry.state&&q.party===entry.party))list.push(entry);
+  }
   rememberBallot();
   for(const item of external)addSpecial(item,races,specials);
   const tally=(c,sch,finished)=>{
@@ -448,6 +453,7 @@ function gameFeed(get=read,redraw){
       if(item){addSpecial(item,races,specials);continue}
      }
      const total=sum(cands,c=>c.votes);
+     if(primary&&party==='N'&&!total&&((e.dem?.cands?.length||0)+(e.rep?.cands?.length||0)))continue;
      let reported=cands.map(c=>tally(c,scl,done));
      let rows=null;
      if(county.length){
@@ -472,7 +478,9 @@ function gameFeed(get=read,redraw){
      }
      if(primary&&projected){
       const passing=cands.map((c,i)=>c.win?i:-1).filter(i=>i>=0);
-      if(passing.length>1){src.advance={slots:passing,runoff:party!=='N'};win=passing[0]}
+      const scheduled=globalThis.Executive?.mods?.[Symbol.for('vuyp.tpp.maps')]?.runoff?.(year(),type,s,src.district,party,cands);
+      if(scheduled){src.advance=scheduled;win=scheduled.slots[0]}
+      else if(passing.length>1){src.advance={slots:passing,runoff:party!=='N'};win=passing[0]}
      }
      const f={status:win>=0?'called':t<n(scl?.start)?'open':'early',cand:win};
      const r=normaliseRace(src,{reported,counted,total,done:finished},f,{ev:ev(s)});

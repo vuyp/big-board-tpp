@@ -705,7 +705,9 @@ function help(body,v,a){
  body.append(setting('fitHistory','Fit map beside comparisons'),setting('lock','Keep playback controls visible','T'),
   setting('motion','Map transitions and rotation'),setting('tips','Hover details'),setting('cities','City labels'),setting('labels','Geographic labels','L'));
  if(!a.standalone){
-  body.append(setting('auto','Open on election night'),setting('startButton','Main menu button','Shift+B'),
+  if(a.maps?.show)body.append(row('Election coverage',null,tag('Edit'),a.maps.show));
+  if(a.maps?.settings.opening!=='maps')body.append(setting('auto','Open on election night'));
+  body.append(setting('startButton','Main menu button','Shift+B'),
    setting('simButton','Election Simulator buttons','Big Board and Calc + watch'));
   if(sim?.preset)body.append(setting('presetPhotos','2024 candidate photos','Shift+P'));
   if(!f.settings.reference&&(!sim?.preset||sim.preset<sim.field))body.append(setting('studioHeads','Studio portraits','Generated faces for fictional candidates • Shift+P'));
@@ -838,7 +840,7 @@ function panels(key,arg,v,a){
   case 'layers':layers(body,v,a);break;
   case 'credits':{
    const source=a.credits?.()||'See SOURCES.md, PORTRAITS.txt and the accompanying licenses in the Big Board directory.';
-   body.append(div('sources-view26','Big Board v1.1.2 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
+   body.append(div('sources-view26','Big Board v1.1.3 • Unofficial mod for The Political Process. No affiliation with NBC News.\n\n'+source));break;
   }
   case 'years':
    if(v.frame.settings.campaignArchive){campaignYears(body,v,a);break}
